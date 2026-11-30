@@ -227,6 +227,8 @@ public partial class MainWindow : Window
 
     private void Window_SourceInitialized(object? sender, EventArgs e)
     {
+        var source = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+        source?.AddHook(WindowSnapHook);
         try
         {
             var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
@@ -646,6 +648,7 @@ public partial class MainWindow : Window
         AlwaysOnTopCheck.IsChecked = _settings.AlwaysOnTop;
         StartWithWindowsCheck.IsChecked = _settings.StartWithWindows;
         HideTitleBarCheck.IsChecked = _settings.HideTitleBarOnDeactivation;
+        WindowSnapCheck.IsChecked = _settings.WindowSnapEnabled;
         ThemeCombo.SelectedIndex = Math.Clamp(_settings.UiTheme, 0, 1);
         SettingsStatusText.Text = string.Empty;
     }
@@ -1118,6 +1121,7 @@ public partial class MainWindow : Window
         _settings.AlwaysOnTop = AlwaysOnTopCheck.IsChecked == true;
         _settings.StartWithWindows = StartWithWindowsCheck.IsChecked == true;
         _settings.HideTitleBarOnDeactivation = HideTitleBarCheck.IsChecked == true;
+        _settings.WindowSnapEnabled = WindowSnapCheck.IsChecked == true;
         _settings.UiTheme = Math.Clamp(ThemeCombo.SelectedIndex, 0, 1);
         ApplyTheme(_settings.UiTheme);
         _settings.WindowOpacity = Backdrop.Opacity;

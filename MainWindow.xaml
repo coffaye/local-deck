@@ -987,6 +987,10 @@
                                               ToolTip="失焦时隐藏顶部标题栏，页面不位移" />
                                 </StackPanel>
                             </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                <TextBlock Text="窗口吸附" FontSize="8" Foreground="{StaticResource ScreenTextBrush}" VerticalAlignment="Center" />
+                                <CheckBox x:Name="WindowSnapCheck" Style="{StaticResource MiniToggleStyle}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
                         </StackPanel>
                     </Border>
 

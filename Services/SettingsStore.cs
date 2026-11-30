@@ -112,6 +112,7 @@ public sealed class AppSettings
     public bool AlwaysOnTop { get; set; }
     public bool StartWithWindows { get; set; }
     public bool HideTitleBarOnDeactivation { get; set; }
+    public bool WindowSnapEnabled { get; set; } = true;
 
     [JsonIgnore]
     public bool LoadFailed { get; set; }
