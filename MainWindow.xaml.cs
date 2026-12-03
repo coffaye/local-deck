@@ -107,8 +107,8 @@ public partial class MainWindow : Window
             ApplyWindowCardSizing(
                 labelFontSize: 7.5, labelWeight: FontWeights.SemiBold,
                 valueFontSize: 19, barHeight: 3.5, resetFontSize: 6.0);
-            ClaudeBalancePanel.Margin = new Thickness(0, 6, 0, 0);
-            DeepSeekBalancePanel.Margin = new Thickness(0, 6, 0, 0);
+            ClaudeBalancePanel.Margin = new Thickness(0);
+            DeepSeekBalancePanel.Margin = new Thickness(0);
             ClaudeCurrencyText.FontSize = 8.5;
             DeepSeekCurrencyText.FontSize = 8.5;
             ClaudeBalanceValueText.FontSize = 24;
@@ -144,8 +144,8 @@ public partial class MainWindow : Window
             ApplyWindowCardSizing(
                 labelFontSize: 6.0, labelWeight: FontWeights.Normal,
                 valueFontSize: 16, barHeight: 3.0, resetFontSize: 5.5);
-            ClaudeBalancePanel.Margin = new Thickness(0, 4, 0, 0);
-            DeepSeekBalancePanel.Margin = new Thickness(0, 4, 0, 0);
+            ClaudeBalancePanel.Margin = new Thickness(0);
+            DeepSeekBalancePanel.Margin = new Thickness(0);
             ClaudeCurrencyText.FontSize = 8;
             DeepSeekCurrencyText.FontSize = 8;
             ClaudeBalanceValueText.FontSize = 22;

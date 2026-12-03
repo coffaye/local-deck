@@ -726,8 +726,12 @@
                                                    Foreground="{Binding Claude.StatusBrush}" />
                                     </StackPanel>
                                 </Grid>
-                                <StackPanel x:Name="ClaudeBalancePanel" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Stretch" Margin="0">
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Grid x:Name="ClaudeBalancePanel" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Stretch" Margin="0">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" MinHeight="30" />
+                                        <RowDefinition Height="10" />
+                                    </Grid.RowDefinitions>
+                                    <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                         <TextBlock x:Name="ClaudeCurrencyText" Text="{Binding Claude.CurrencySymbol}" FontFamily="{StaticResource NarrowFont}"
                                                    FontSize="8" FontWeight="Bold" Foreground="{StaticResource ScreenMutedBrush}"
                                                    VerticalAlignment="Bottom" Margin="0,0,2,3" />
@@ -736,10 +740,11 @@
                                                    Foreground="{StaticResource AccentYellowBrush}"
                                                    TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
-                                    <TextBlock x:Name="ClaudeTodayText" Text="{Binding Claude.TodayText}" FontSize="6.5"
-                                               Foreground="{StaticResource ScreenMutedBrush}" Margin="0,1,0,0"
-                                               HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
+                                    <TextBlock x:Name="ClaudeTodayText" Grid.Row="1" Text="{Binding Claude.TodayText}" FontSize="6.5"
+                                               Foreground="{StaticResource ScreenMutedBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                </Grid>
                             </Grid>
 
                             <!-- Bottom-Right: DEEPSEEK -->
@@ -759,8 +764,12 @@
                                                    Foreground="{Binding DeepSeek.StatusBrush}" />
                                     </StackPanel>
                                 </Grid>
-                                <Grid x:Name="DeepSeekBalancePanel" Grid.Row="1" VerticalAlignment="Center" Margin="0">
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Grid x:Name="DeepSeekBalancePanel" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Stretch" Margin="0">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" MinHeight="30" />
+                                        <RowDefinition Height="10" />
+                                    </Grid.RowDefinitions>
+                                    <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                         <StackPanel.Style>
                                             <Style TargetType="StackPanel">
                                                 <Setter Property="Visibility" Value="Visible" />
@@ -778,7 +787,7 @@
                                                    FontSize="22" Foreground="{StaticResource AccentYellowBrush}"
                                                    TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
-                                    <TextBlock Text="—" FontFamily="{StaticResource MonoFont}" FontSize="15" HorizontalAlignment="Center"
+                                    <TextBlock Grid.Row="0" Text="—" FontFamily="{StaticResource MonoFont}" FontSize="15" HorizontalAlignment="Center"
                                                Foreground="{StaticResource ScreenDimBrush}" VerticalAlignment="Center">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
