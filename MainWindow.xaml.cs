@@ -85,10 +85,10 @@ public partial class MainWindow : Window
             Grid.SetRow(ChartPanel, 2);
             Grid.SetRow(SpecsRow, 3);
 
-            MonitorPage.RowDefinitions[0].Height = new GridLength(163);
+            MonitorPage.RowDefinitions[0].Height = new GridLength(160);
             MonitorPage.RowDefinitions[1].Height = new GridLength(65);
-            MonitorPage.RowDefinitions[2].Height = new GridLength(46);
-            MonitorPage.RowDefinitions[3].Height = new GridLength(44);
+            MonitorPage.RowDefinitions[2].Height = new GridLength(42);
+            MonitorPage.RowDefinitions[3].Height = new GridLength(51);
 
             HeroRow.Margin = new Thickness(2, 3, 2, 0);
             HeroRow.RowDefinitions[0].Height = new GridLength(13);
@@ -122,15 +122,15 @@ public partial class MainWindow : Window
             Grid.SetRow(SpecsRow, 2);
             Grid.SetRow(QuotaPanel, 3);
 
-            MonitorPage.RowDefinitions[0].Height = new GridLength(75);
-            MonitorPage.RowDefinitions[1].Height = new GridLength(55);
-            MonitorPage.RowDefinitions[2].Height = new GridLength(40);
+            MonitorPage.RowDefinitions[0].Height = new GridLength(72);
+            MonitorPage.RowDefinitions[1].Height = new GridLength(46);
+            MonitorPage.RowDefinitions[2].Height = new GridLength(42);
             MonitorPage.RowDefinitions[3].Height = new GridLength(1, GridUnitType.Star);
 
             HeroRow.Margin = new Thickness(2, 0, 2, 0);
-            HeroRow.RowDefinitions[0].Height = new GridLength(14);
-            HeroRow.RowDefinitions[1].Height = new GridLength(41);
-            HeroRow.RowDefinitions[2].Height = new GridLength(6);
+            HeroRow.RowDefinitions[0].Height = new GridLength(13);
+            HeroRow.RowDefinitions[1].Height = new GridLength(40);
+            HeroRow.RowDefinitions[2].Height = new GridLength(5);
             HeroRow.RowDefinitions[3].Height = new GridLength(14);
             CpuLabelText.FontSize = 8.5;
             MemoryLabelText.FontSize = 8.5;

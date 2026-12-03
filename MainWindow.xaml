@@ -600,15 +600,15 @@
                                     </Grid.ColumnDefinitions>
 
                                     <StackPanel x:Name="CodexPrimaryStack">
-                                        <TextBlock x:Name="CodexPrimaryLabelText" Text="{Binding Codex.PrimaryLabel}" Style="{StaticResource CompactCaptionStyle}"
+                                        <TextBlock x:Name="CodexPrimaryLabelText" HorizontalAlignment="Center" Text="{Binding Codex.PrimaryLabel}" Style="{StaticResource CompactCaptionStyle}"
                                                    FontSize="6" />
-                                        <TextBlock x:Name="CodexPrimaryValueText" Text="{Binding Codex.PrimaryRemainingText}" FontFamily="{StaticResource DisplayFont}"
+                                        <TextBlock x:Name="CodexPrimaryValueText" HorizontalAlignment="Center" Text="{Binding Codex.PrimaryRemainingText}" FontFamily="{StaticResource DisplayFont}"
                                                    FontSize="16" Foreground="{Binding Codex.PrimaryBrush}" />
                                         <controls:SegmentedBar x:Name="CodexPrimaryBar" Height="3" Margin="0,1,0,0"
                                                                Value="{Binding Codex.PrimaryRemaining}"
                                                                Fill="{Binding Codex.PrimaryBrush}"
                                                                Track="{StaticResource ScreenTrackBrush}" SegmentCount="18" />
-                                        <StackPanel Orientation="Horizontal" Margin="0,1.5,0,0"
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,1.5,0,0"
                                                     ToolTip="{Binding Codex.ResetCreditsText}">
                                             <TextBlock x:Name="CodexPrimaryResetPrefix" Text="↻ " FontSize="5.5" Foreground="{StaticResource ScreenDimBrush}" />
                                             <TextBlock x:Name="CodexPrimaryResetText" Text="{Binding Codex.PrimaryResetText}" FontSize="5.5"
@@ -618,15 +618,15 @@
                                     </StackPanel>
 
                                     <StackPanel x:Name="CodexSecondaryStack" Grid.Column="2">
-                                        <TextBlock x:Name="CodexSecondaryLabelText" Text="{Binding Codex.SecondaryLabel}" Style="{StaticResource CompactCaptionStyle}"
+                                        <TextBlock x:Name="CodexSecondaryLabelText" HorizontalAlignment="Center" Text="{Binding Codex.SecondaryLabel}" Style="{StaticResource CompactCaptionStyle}"
                                                    FontSize="6" />
-                                        <TextBlock x:Name="CodexSecondaryValueText" Text="{Binding Codex.SecondaryRemainingText}" FontFamily="{StaticResource DisplayFont}"
+                                        <TextBlock x:Name="CodexSecondaryValueText" HorizontalAlignment="Center" Text="{Binding Codex.SecondaryRemainingText}" FontFamily="{StaticResource DisplayFont}"
                                                    FontSize="16" Foreground="{Binding Codex.SecondaryBrush}" />
                                         <controls:SegmentedBar x:Name="CodexSecondaryBar" Height="3" Margin="0,1,0,0"
                                                                Value="{Binding Codex.SecondaryRemaining}"
                                                                Fill="{Binding Codex.SecondaryBrush}"
                                                                Track="{StaticResource ScreenTrackBrush}" SegmentCount="18" />
-                                        <StackPanel Orientation="Horizontal" Margin="0,1.5,0,0"
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,1.5,0,0"
                                                     ToolTip="{Binding Codex.ResetCreditsText}">
                                             <TextBlock x:Name="CodexSecondaryResetPrefix" Text="↻ " FontSize="5.5" Foreground="{StaticResource ScreenDimBrush}" />
                                             <TextBlock x:Name="CodexSecondaryResetText" Text="{Binding Codex.SecondaryResetText}" FontSize="5.5"
@@ -668,15 +668,15 @@
                                     </Grid.ColumnDefinitions>
 
                                     <StackPanel x:Name="GeminiPrimaryStack">
-                                        <TextBlock x:Name="GeminiPrimaryLabelText" Text="{Binding Gemini.PrimaryLabel}" Style="{StaticResource CompactCaptionStyle}"
+                                        <TextBlock x:Name="GeminiPrimaryLabelText" HorizontalAlignment="Center" Text="{Binding Gemini.PrimaryLabel}" Style="{StaticResource CompactCaptionStyle}"
                                                    FontSize="6" />
-                                        <TextBlock x:Name="GeminiPrimaryValueText" Text="{Binding Gemini.PrimaryRemainingText}" FontFamily="{StaticResource DisplayFont}"
+                                        <TextBlock x:Name="GeminiPrimaryValueText" HorizontalAlignment="Center" Text="{Binding Gemini.PrimaryRemainingText}" FontFamily="{StaticResource DisplayFont}"
                                                    FontSize="16" Foreground="{Binding Gemini.PrimaryBrush}" />
                                         <controls:SegmentedBar x:Name="GeminiPrimaryBar" Height="3" Margin="0,1,0,0"
                                                                Value="{Binding Gemini.PrimaryRemaining}"
                                                                Fill="{Binding Gemini.PrimaryBrush}"
                                                                Track="{StaticResource ScreenTrackBrush}" SegmentCount="18" />
-                                        <StackPanel Orientation="Horizontal" Margin="0,1.5,0,0"
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,1.5,0,0"
                                                     ToolTip="{Binding Gemini.HintText}">
                                             <TextBlock x:Name="GeminiPrimaryResetPrefix" Text="↻ " FontSize="5.5" Foreground="{StaticResource ScreenDimBrush}" />
                                             <TextBlock x:Name="GeminiPrimaryResetText" Text="{Binding Gemini.PrimaryResetText}" FontSize="5.5"
@@ -686,15 +686,15 @@
                                     </StackPanel>
 
                                     <StackPanel x:Name="GeminiSecondaryStack" Grid.Column="2">
-                                        <TextBlock x:Name="GeminiSecondaryLabelText" Text="{Binding Gemini.SecondaryLabel}" Style="{StaticResource CompactCaptionStyle}"
+                                        <TextBlock x:Name="GeminiSecondaryLabelText" HorizontalAlignment="Center" Text="{Binding Gemini.SecondaryLabel}" Style="{StaticResource CompactCaptionStyle}"
                                                    FontSize="6" />
-                                        <TextBlock x:Name="GeminiSecondaryValueText" Text="{Binding Gemini.SecondaryRemainingText}" FontFamily="{StaticResource DisplayFont}"
+                                        <TextBlock x:Name="GeminiSecondaryValueText" HorizontalAlignment="Center" Text="{Binding Gemini.SecondaryRemainingText}" FontFamily="{StaticResource DisplayFont}"
                                                    FontSize="16" Foreground="{Binding Gemini.SecondaryBrush}" />
                                         <controls:SegmentedBar x:Name="GeminiSecondaryBar" Height="3" Margin="0,1,0,0"
                                                                Value="{Binding Gemini.SecondaryRemaining}"
                                                                Fill="{Binding Gemini.SecondaryBrush}"
                                                                Track="{StaticResource ScreenTrackBrush}" SegmentCount="18" />
-                                        <StackPanel Orientation="Horizontal" Margin="0,1.5,0,0"
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,1.5,0,0"
                                                     ToolTip="{Binding Gemini.HintText}">
                                             <TextBlock x:Name="GeminiSecondaryResetPrefix" Text="↻ " FontSize="5.5" Foreground="{StaticResource ScreenDimBrush}" />
                                             <TextBlock x:Name="GeminiSecondaryResetText" Text="{Binding Gemini.SecondaryResetText}" FontSize="5.5"
@@ -726,8 +726,8 @@
                                                    Foreground="{Binding Claude.StatusBrush}" />
                                     </StackPanel>
                                 </Grid>
-                                <StackPanel x:Name="ClaudeBalancePanel" Grid.Row="1" VerticalAlignment="Top" Margin="0,5,0,0">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <StackPanel x:Name="ClaudeBalancePanel" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Stretch" Margin="0">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                         <TextBlock x:Name="ClaudeCurrencyText" Text="{Binding Claude.CurrencySymbol}" FontFamily="{StaticResource NarrowFont}"
                                                    FontSize="8" FontWeight="Bold" Foreground="{StaticResource ScreenMutedBrush}"
                                                    VerticalAlignment="Bottom" Margin="0,0,2,3" />
@@ -738,7 +738,7 @@
                                     </StackPanel>
                                     <TextBlock x:Name="ClaudeTodayText" Text="{Binding Claude.TodayText}" FontSize="6.5"
                                                Foreground="{StaticResource ScreenMutedBrush}" Margin="0,1,0,0"
-                                               TextTrimming="CharacterEllipsis" />
+                                               HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
                             </Grid>
 
@@ -759,8 +759,8 @@
                                                    Foreground="{Binding DeepSeek.StatusBrush}" />
                                     </StackPanel>
                                 </Grid>
-                                <Grid x:Name="DeepSeekBalancePanel" Grid.Row="1" VerticalAlignment="Top" Margin="0,5,0,0">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Grid x:Name="DeepSeekBalancePanel" Grid.Row="1" VerticalAlignment="Center" Margin="0">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                         <StackPanel.Style>
                                             <Style TargetType="StackPanel">
                                                 <Setter Property="Visibility" Value="Visible" />
@@ -778,7 +778,7 @@
                                                    FontSize="22" Foreground="{StaticResource AccentYellowBrush}"
                                                    TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
-                                    <TextBlock Text="—" FontFamily="{StaticResource MonoFont}" FontSize="15"
+                                    <TextBlock Text="—" FontFamily="{StaticResource MonoFont}" FontSize="15" HorizontalAlignment="Center"
                                                Foreground="{StaticResource ScreenDimBrush}" VerticalAlignment="Center">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
