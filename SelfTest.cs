@@ -182,6 +182,20 @@ public static class SelfTest
         Check("Gemini agy error envelope returns null", () =>
             GeminiQuotaService.ParseAgyOutput("""{"status":"ERROR","error":"Not authenticated"}""", DateTimeOffset.Now) is null);
 
+        Check("MiniMax token plan parse", () =>
+        {
+            const string json = """
+            {"model_remains":[{"model_name":"general","current_interval_total_count":1000,"current_interval_usage_count":860,"current_interval_remaining_percent":86,"current_weekly_total_count":5000,"current_weekly_usage_count":4600,"current_weekly_remaining_percent":92,"end_time":1795000000,"weekly_end_time":1795500000}],"base_resp":{"status_code":0,"status_msg":"success"}}
+            """;
+            using var doc = JsonDocument.Parse(json);
+            var parsed = MiniMaxQuotaService.ParseQuota(doc.RootElement, DateTimeOffset.Now, "test");
+            return parsed.FiveHour?.RemainingPercent == 86 &&
+                   parsed.FiveHour?.TotalCount == 1000 &&
+                   parsed.Weekly?.RemainingPercent == 92 &&
+                   parsed.Weekly?.TotalCount == 5000 &&
+                   parsed.FiveHour?.ResetsAt == 1795000000;
+        });
+
         Check("memory sensor", () =>
         {
             using var sampler = new SystemSampler();

@@ -725,6 +725,162 @@ public sealed class GeminiQuotaCardViewModel : ObservableObject
     }
 }
 
+public sealed class MiniMaxQuotaCardViewModel : ObservableObject
+{
+    private string _fiveHourText = "—";
+    private string _fiveHourResetText = "—";
+    private Brush _fiveHourBrush = UiBrushes.Muted;
+    private string _weeklyText = "—";
+    private string _weeklyResetText = "—";
+    private Brush _weeklyBrush = UiBrushes.Muted;
+    private string _planText = string.Empty;
+    private string _statusText = "未配置";
+    private string _hintText = "填写 MiniMax M Plan 订阅 Key 后读取";
+    private string _updatedText = "尚未同步";
+    private bool _hasData;
+    private bool _isConfigured;
+    private bool _isLoading;
+    private bool _isUnavailable;
+    private Brush _statusBrush = UiBrushes.Muted;
+
+    public string FiveHourText { get => _fiveHourText; set => Set(ref _fiveHourText, value); }
+    public string FiveHourResetText { get => _fiveHourResetText; set => Set(ref _fiveHourResetText, value); }
+    public Brush FiveHourBrush { get => _fiveHourBrush; set => Set(ref _fiveHourBrush, value); }
+    public string WeeklyText { get => _weeklyText; set => Set(ref _weeklyText, value); }
+    public string WeeklyResetText { get => _weeklyResetText; set => Set(ref _weeklyResetText, value); }
+    public Brush WeeklyBrush { get => _weeklyBrush; set => Set(ref _weeklyBrush, value); }
+    public string PlanText { get => _planText; set => Set(ref _planText, value); }
+    public string StatusText { get => _statusText; set => Set(ref _statusText, value); }
+    public string HintText { get => _hintText; set => Set(ref _hintText, value); }
+    public string UpdatedText { get => _updatedText; set => Set(ref _updatedText, value); }
+    public bool HasData { get => _hasData; set => Set(ref _hasData, value); }
+    public bool IsConfigured { get => _isConfigured; set => Set(ref _isConfigured, value); }
+    public bool IsLoading { get => _isLoading; set => Set(ref _isLoading, value); }
+    public bool IsUnavailable { get => _isUnavailable; set => Set(ref _isUnavailable, value); }
+    public Brush StatusBrush { get => _statusBrush; set => Set(ref _statusBrush, value); }
+
+    public void BeginLoading(bool configured)
+    {
+        IsConfigured = configured;
+        IsLoading = true;
+        IsUnavailable = false;
+        if (HasData)
+        {
+            StatusText = "刷新中";
+            StatusBrush = UiBrushes.Muted;
+        }
+        else
+        {
+            StatusText = configured ? "读取中" : "未配置";
+            StatusBrush = UiBrushes.Muted;
+            HintText = configured ? "正在读取 MiniMax M Plan 额度" : "填写 MiniMax M Plan 订阅 Key 后读取";
+        }
+    }
+
+    public void Apply(MiniMaxQuotaResult result)
+    {
+        HasData = true;
+        IsConfigured = true;
+        IsLoading = false;
+        IsUnavailable = false;
+        PlanText = string.IsNullOrWhiteSpace(result.PlanName) ? "M PLAN" : result.PlanName.ToUpperInvariant();
+        UpdatedText = $"{result.ObservedAt:HH:mm} 更新";
+        HintText = "MiniMax M Plan 只读额度";
+        var lowest = 100;
+
+        if (result.FiveHour is { } five)
+        {
+            FiveHourText = $"{five.RemainingPercent}%";
+            FiveHourResetText = Reset(five);
+            FiveHourBrush = Tone(five.RemainingPercent);
+            lowest = Math.Min(lowest, five.RemainingPercent);
+        }
+        else
+        {
+            FiveHourText = "—";
+            FiveHourResetText = "—";
+            FiveHourBrush = UiBrushes.Muted;
+        }
+
+        if (result.Weekly is { } weekly)
+        {
+            WeeklyText = $"{weekly.RemainingPercent}%";
+            WeeklyResetText = Reset(weekly);
+            WeeklyBrush = Tone(weekly.RemainingPercent);
+            lowest = Math.Min(lowest, weekly.RemainingPercent);
+        }
+        else
+        {
+            WeeklyText = "—";
+            WeeklyResetText = "—";
+            WeeklyBrush = UiBrushes.Muted;
+        }
+
+        if (lowest <= 0)
+        {
+            StatusText = "已用尽";
+            StatusBrush = UiBrushes.Orange;
+            HintText = "M Plan 额度已用尽，等待窗口刷新";
+        }
+        else if (lowest <= 25)
+        {
+            StatusText = "注意";
+            StatusBrush = UiBrushes.Amber;
+            HintText = "M Plan 额度偏低";
+        }
+        else
+        {
+            StatusText = "正常";
+            StatusBrush = UiBrushes.Lime;
+        }
+    }
+
+    public void NotConfigured()
+    {
+        HasData = false;
+        IsConfigured = false;
+        IsLoading = false;
+        IsUnavailable = false;
+        FiveHourText = "—";
+        FiveHourResetText = "—";
+        WeeklyText = "—";
+        WeeklyResetText = "—";
+        PlanText = string.Empty;
+        StatusText = "未配置";
+        StatusBrush = UiBrushes.Muted;
+        HintText = "填写 MiniMax M Plan 订阅 Key 后读取";
+        UpdatedText = "尚未同步";
+    }
+
+    public void Fail(string message, bool configured = true)
+    {
+        IsConfigured = configured;
+        IsLoading = false;
+        IsUnavailable = true;
+        if (!HasData)
+        {
+            FiveHourText = "—";
+            WeeklyText = "—";
+            UpdatedText = "同步失败";
+        }
+        StatusText = configured ? "连接失败" : "未配置";
+        StatusBrush = configured ? UiBrushes.Orange : UiBrushes.Muted;
+        HintText = message;
+    }
+
+    private static string Reset(MiniMaxQuotaWindow window)
+    {
+        if (window.ResetsAt is null) return "—";
+        return CodexQuotaService.FormatReset(window.ResetsAt, DateTimeOffset.Now);
+    }
+
+    private static Brush Tone(int remainingPercent)
+    {
+        var used = 100 - Math.Clamp(remainingPercent, 0, 100);
+        return used >= 90 ? UiBrushes.Orange : used >= 70 ? UiBrushes.Amber : UiBrushes.Lime;
+    }
+}
+
 public sealed class DashboardViewModel : ObservableObject
 {
     private const int HistorySize = 42;
@@ -759,6 +915,7 @@ public sealed class DashboardViewModel : ObservableObject
 
     public CodexQuotaCardViewModel Codex { get; } = new();
     public GeminiQuotaCardViewModel Gemini { get; } = new();
+    public MiniMaxQuotaCardViewModel MiniMax { get; } = new();
     public ClaudeBalanceCardViewModel Claude { get; } = new();
     public DeepSeekBalanceCardViewModel DeepSeek { get; } = new();
 
@@ -900,6 +1057,10 @@ public sealed class DashboardViewModel : ObservableObject
         }, "pro", "AGY-CLI", now, false, null));
         Claude.Apply(new ClaudeUsageResult(
             true, 76.18m, 0.89m, "USD", "unrestricted", now, "https://api.aijws.com/v1/usage"));
+        MiniMax.Apply(new MiniMaxQuotaResult(
+            new MiniMaxQuotaWindow(86, 1000, 860, DateTimeOffset.Now.AddHours(3).ToUnixTimeSeconds(), "5 小时"),
+            new MiniMaxQuotaWindow(92, 5000, 4600, DateTimeOffset.Now.AddDays(4).ToUnixTimeSeconds(), "7 天"),
+            "M PLAN", "MINIMAX", now));
         DeepSeek.Apply(new DeepSeekBalanceResult(
             true, "CNY", 12.48m, 2.00m, 10.48m, now));
     }

@@ -1,11 +1,11 @@
 # 界面证据
 
-- `demo/`：通过 `--demo` 生成的界面预览。硬件、Codex、Gemini、Claude、DeepSeek 数值均为演示数据。
-- `real/`：从本机真实运行捕获。硬件和 Codex 额度为真实数据；DeepSeek 未配置 Key。
+- `demo/`：通过 `--demo` 生成的界面预览。硬件、Codex、Antigravity、Claude、DeepSeek、MiniMax 数值均为演示数据。
+- `real/`：从本机真实运行捕获。硬件和 Codex 额度为真实数据；DeepSeek、MiniMax 未配置 Key。
 
-当前 1.8.3 为 **360 × 360** 的 1:1 方形挂件：顶部标签与窗口按钮无外框；
+当前 1.9.0 为 **360 × 360** 的 1:1 方形挂件：顶部标签与窗口按钮无外框；
 左上角与任务栏共用霓虹 77 Logo；双主题（性能优先 / 额度优先）切换；
-额度区采用 2×2 四宫格（上排 Codex / Antigravity：Antigravity 卡内为 Gemini 与 Claude/GPT 两组、各含 5H/7D；下排 Claude / DeepSeek 统一基线余额）；
+额度区上排为 Codex / Antigravity（Antigravity 卡内为 Gemini 与 CLAUDE 两组、各含 5H/7D），下排为 Claude / DeepSeek / MiniMax 三块；
 检测台支持核显/独显两路 GPU 读数与 1 / 2 / 5 / 10 秒硬件刷新；顶栏图钉左侧为短透明度滑条。
 
 截图：

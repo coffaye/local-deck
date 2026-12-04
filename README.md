@@ -1,6 +1,6 @@
-# 桌仪 · LocalDeck 1.8.3
+# 桌仪 · LocalDeck 1.9.0
 
-一个 Windows 11 桌面迷你仪表：CPU、内存、温度、NVIDIA GPU、网络，以及 Codex、Antigravity、Claude、DeepSeek 四路额度与余额，全部放进一块 **360 × 360** 的方形 LCD。
+一个 Windows 11 桌面迷你仪表：CPU、内存、温度、NVIDIA GPU、网络，以及 Codex、Antigravity、Claude、DeepSeek、MiniMax 五路额度与余额，全部放进一块 **360 × 360** 的方形 LCD。
 
 > **GitHub 源码**：https://github.com/coffaye/local-deck  
 > **下载最新版**：https://github.com/coffaye/local-deck/releases/latest
@@ -14,15 +14,17 @@
 ## 当前版本
 
 - **双主题**：设置 → 窗口右侧选择「性能优先 / 额度优先」，保存后立即切换并持久化。
-  - **性能优先**：CPU / 内存大数字在上，历史曲线居中，2×2 额度区在底部。
-  - **额度优先**：2×2 额度区置顶并放大四路数值；CPU / 内存缩小，曲线下移，传感器行留底部。
-- **2×2 四宫格额度区**：在保持 `360 × 360` 窗口不变的前提下升级为 2×2 布局：
+  - **性能优先**：CPU / 内存大数字在上，历史曲线居中，额度区在底部。
+  - **额度优先**：额度区置顶并放大五路数值；CPU / 内存缩小，曲线下移，传感器行留底部。
+- **额度区（上排 2 卡 / 下排 3 卡）**：在保持 `360 × 360` 窗口不变的前提下重新排布：
   - 上排：`CODEX`（5 小时 / 7 天，各自重置时间显示在对应数值下方）｜`ANTIGRAVITY`（卡内分 `GEMINI` 和 `CLAUDE` 两组，各显示 5H / 7D 剩余与重置）。
-  - 下排：`CLAUDE`（`$余额` + 今日实际消耗）｜`DEEPSEEK`（`¥余额`），两张余额卡的货币符号、余额字号与基线完全统一。
+  - 下排：`CLAUDE`（API 余额）｜`DEEPSEEK`（余额）｜`MINIMAX`（M Plan 5H / 7D）。
   - Claude / DeepSeek 的金额使用相同的固定行高和居中规则；Claude 的「今日」放在金额行下方的独立保留行，不会把金额本身推高或缩小。
-  - 四张额度卡使用同一套居中规则：Codex 有两项，Antigravity 是两组小表，Claude / DeepSeek 为单项；所有项在各自区域水平、垂直居中。
-  - 两套主题重新分配了额度区、曲线和传感器行的高度，温度 / 核显 / 独显 / 网络行与四宫格额度区都能完整显示，不再互相挤掉。
+  - 上排保持 Codex / Antigravity 两卡，下排由 Claude / DeepSeek 两块扩展为 **Claude / DeepSeek / MiniMax 三块**；顶部、高度和整体 360 × 360 不变。
+  - Codex 有两项，Antigravity 是两组小表，Claude / DeepSeek 为单项，MiniMax 为 5H / 7D 双项；所有项在各自区域对齐。
+  - 两套主题重新分配了额度区、曲线和传感器行的高度，温度 / 核显 / 独显 / 网络行与额度区都能完整显示，不再互相挤掉。
 - **Antigravity 额度（agy CLI）**：自动检测本机 `agy` CLI（设置 → 数据源 → `Antigravity (agy) 路径`），只读执行 `usage --json` / `/usage`，一次读取 `Gemini Models` 与 `Claude and GPT models` 两组额度；不发送模型请求，也不读取或落盘 OAuth Token。
+- **MiniMax M Plan**：设置中填写 M Plan 订阅 Key 后，通过官方 `GET /v1/token_plan/remains` 读取 5 小时 / 7 天剩余额度；底部 MiniMax 卡显示两个百分比和重置时间。
 - **Claude 余额**：自动读取 Claude CLI 的 `~/.claude/settings.json`，用其中的 `ANTHROPIC_AUTH_TOKEN` 和 `ANTHROPIC_BASE_URL` 推导 `/v1/usage`，显示供应商预付费余额和今日消耗；配置并入「数据源」卡片，可覆盖查询地址或 Key。
 - **设置滚动**：内容超出时使用深紫主题的竖向滚动条，「保存并应用」固定在底部。
 - **360 × 360 固定方形窗口**，布局紧凑，不支持拖拽缩放。
@@ -103,11 +105,23 @@ Release 资产：
 
 通过官方 `GET https://api.deepseek.com/user/balance` 读取余额（CNY / USD）和可用状态。可在设置中填写 API Key 并测试；也支持环境变量 `DEEPSEEK_API_KEY`。
 
+### MiniMax M Plan
+
+在设置 → 数据源 → `MiniMax Key（M Plan）` 填入 **M Plan 订阅 Key**（不是普通按量计费 API Key）。默认查询：
+
+```text
+https://www.minimax.cn/v1/token_plan/remains
+```
+
+如需国际站可改为 `https://www.minimax.io/v1/token_plan/remains`。接口只读，返回 5 小时 / 周两个窗口；底部 MINIMAX 卡同时显示两项百分比与重置时间。
+
+MiniMax Code 桌面客户端本身的登录态不直接读取；它不提供稳定的本地额度 CLI，配置里的 `sk-xxx` 只是占位符。
+
 ## 设置
 
 设置页为三组卡片：
 
-- **数据源**：Codex 路径、DeepSeek 密钥、Claude 查询地址 / Key、Antigravity (`agy`) 路径（同一张卡片）；支持自动检测、浏览、测试和清除。
+- **数据源**：Codex 路径、DeepSeek 密钥、Claude 查询地址 / Key、Antigravity (`agy`) 路径、MiniMax M Plan Key / 查询地址（同一张卡片）；支持自动检测、浏览、测试和清除。
 - **刷新**：统计网卡、额度刷新（1 / 5 / 15 / 30 分钟）、硬件刷新。
 - **窗口**：主题、窗口置顶、开机启动、标题栏隐藏。
 - 底部固定「保存并应用」；保存后主题、刷新间隔和开关立即生效。
@@ -148,6 +162,7 @@ pwsh .\build.ps1
 - Windows 11 的托盘图标默认可能进入 `^`；应用会尝试设为常显，未生效时拖出一次即可。
 - 未做代码签名，首次直接运行可能出现 SmartScreen；推荐使用启动脚本。
 - Antigravity 额度依赖本机已安装并登录的官方 `agy` CLI；未安装时显示「未配置」。
+- MiniMax 额度需要 M Plan 订阅 Key；普通按量计费 API Key 不能查询 M Plan 窗口。
 - Claude 余额来自 token 供应商的 `/v1/usage` 接口，字段和语义由供应商决定；默认按 AIJWS 的 `balance` / `usage.today.actual_cost` 解析，换供应商时可在设置里改查询地址。
 - DeepSeek 余额需要自己的 API Key；仓库不内置任何账户凭据。
 

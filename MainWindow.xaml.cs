@@ -21,10 +21,12 @@ public partial class MainWindow : Window
     private readonly SystemSampler _sampler = new();
     private readonly DeepSeekService _deepSeekService = new();
     private readonly ClaudeQuotaService _claudeService = new();
+    private readonly MiniMaxQuotaService _miniMaxService = new();
     private readonly SemaphoreSlim _sampleGate = new(1, 1);
     private readonly SemaphoreSlim _codexGate = new(1, 1);
     private readonly SemaphoreSlim _geminiGate = new(1, 1);
     private readonly SemaphoreSlim _claudeGate = new(1, 1);
+    private readonly SemaphoreSlim _miniMaxGate = new(1, 1);
     private readonly SemaphoreSlim _deepSeekGate = new(1, 1);
 
     private AppSettings _settings;
@@ -36,6 +38,7 @@ public partial class MainWindow : Window
     private bool _started;
     private bool _clearApiKeyPending;
     private bool _clearClaudeKeyPending;
+    private bool _clearMiniMaxKeyPending;
     private bool _uiReady;
     private bool _exitRequested;
     private bool _titleBarCollapsed;
@@ -282,6 +285,14 @@ public partial class MainWindow : Window
         else
         {
             _viewModel.Claude.NotConfigured("未找到 Claude CLI 配置，可在设置中填写");
+        }
+        if (!string.IsNullOrWhiteSpace(_settings.MiniMaxApiKey))
+        {
+            _viewModel.MiniMax.BeginLoading(true);
+        }
+        else
+        {
+            _viewModel.MiniMax.NotConfigured();
         }
         if (_settings.DeepSeekConfigured)
         {
@@ -573,6 +584,42 @@ public partial class MainWindow : Window
         }
     }
 
+    private async Task RefreshMiniMaxAsync(CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(_settings.MiniMaxApiKey))
+        {
+            await Dispatcher.InvokeAsync(_viewModel.MiniMax.NotConfigured);
+            return;
+        }
+
+        if (!await _miniMaxGate.WaitAsync(0, cancellationToken)) return;
+        try
+        {
+            await Dispatcher.InvokeAsync(() => _viewModel.MiniMax.BeginLoading(true));
+            var key = _settings.MiniMaxApiKey;
+            var url = _settings.MiniMaxQueryUrl;
+            var result = await Task.Run(() => _miniMaxService.GetQuotaAsync(key, url, cancellationToken),
+                cancellationToken);
+            await Dispatcher.InvokeAsync(() => _viewModel.MiniMax.Apply(result));
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Closing.
+        }
+        catch (MiniMaxQuotaException ex)
+        {
+            await Dispatcher.InvokeAsync(() => _viewModel.MiniMax.Fail(ex.Message));
+        }
+        catch (Exception)
+        {
+            await Dispatcher.InvokeAsync(() => _viewModel.MiniMax.Fail("MiniMax 额度刷新失败"));
+        }
+        finally
+        {
+            _miniMaxGate.Release();
+        }
+    }
+
     private async Task RefreshDeepSeekAsync(CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(_settings.DeepSeekApiKey))
@@ -634,6 +681,13 @@ public partial class MainWindow : Window
             ? claudeConfig.QueryUrl ?? string.Empty
             : _settings.ClaudeQueryUrl;
         UpdateClaudeSettingsStatus(claudeConfig);
+
+        MiniMaxApiKeyBox.Clear();
+        _clearMiniMaxKeyPending = false;
+        MiniMaxQueryUrlBox.Text = string.IsNullOrWhiteSpace(_settings.MiniMaxQueryUrl)
+            ? MiniMaxQuotaService.DefaultQueryUrl
+            : _settings.MiniMaxQueryUrl;
+        UpdateMiniMaxSettingsStatus();
 
         AgyPathBox.Text = string.IsNullOrWhiteSpace(_settings.AgyPath)
             ? _geminiService.FindAgyExecutable() ?? string.Empty
@@ -1021,6 +1075,58 @@ public partial class MainWindow : Window
         }
     }
 
+    private void UpdateMiniMaxSettingsStatus()
+    {
+        var configured = !string.IsNullOrWhiteSpace(_settings.MiniMaxApiKeyProtected) ||
+                         !string.IsNullOrWhiteSpace(_settings.MiniMaxApiKey);
+        MiniMaxStatusText.Text = configured ? "密钥已保存 · 留空不修改" : "尚未配置 · 需要 M Plan 订阅 Key";
+        MiniMaxStatusText.Foreground = configured ? UiBrushes.Lime : UiBrushes.Muted;
+    }
+
+    private async void TestMiniMax_Click(object sender, RoutedEventArgs e)
+    {
+        var key = MiniMaxApiKeyBox.Password.Trim();
+        if (string.IsNullOrWhiteSpace(key)) key = _settings.MiniMaxApiKey;
+        var url = MiniMaxQueryUrlBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(url)) url = MiniMaxQuotaService.DefaultQueryUrl;
+        if (string.IsNullOrWhiteSpace(key))
+        {
+            MiniMaxStatusText.Foreground = UiBrushes.Orange;
+            MiniMaxStatusText.Text = "请先填写 MiniMax M Plan 订阅 Key";
+            return;
+        }
+
+        MiniMaxStatusText.Foreground = UiBrushes.Muted;
+        MiniMaxStatusText.Text = "正在连接 MiniMax…";
+        try
+        {
+            var result = await _miniMaxService.GetQuotaAsync(key, url, CancellationToken.None);
+            _viewModel.MiniMax.Apply(result);
+            var five = result.FiveHour is null ? "—" : $"{result.FiveHour.RemainingPercent}%";
+            var week = result.Weekly is null ? "—" : $"{result.Weekly.RemainingPercent}%";
+            MiniMaxStatusText.Foreground = UiBrushes.Lime;
+            MiniMaxStatusText.Text = $"查询成功 · 5H {five} / 7D {week}（尚未保存）";
+        }
+        catch (MiniMaxQuotaException ex)
+        {
+            MiniMaxStatusText.Foreground = UiBrushes.Orange;
+            MiniMaxStatusText.Text = ex.Message;
+        }
+        catch (Exception)
+        {
+            MiniMaxStatusText.Foreground = UiBrushes.Orange;
+            MiniMaxStatusText.Text = "MiniMax 连接失败";
+        }
+    }
+
+    private void ClearMiniMaxKey_Click(object sender, RoutedEventArgs e)
+    {
+        _clearMiniMaxKeyPending = true;
+        MiniMaxApiKeyBox.Clear();
+        MiniMaxStatusText.Foreground = UiBrushes.Amber;
+        MiniMaxStatusText.Text = "已清除 · 保存后生效";
+    }
+
     private void BrowseCodex_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
@@ -1110,10 +1216,14 @@ public partial class MainWindow : Window
         var replacementClaudeKey = !string.IsNullOrWhiteSpace(ClaudeApiKeyBox.Password)
             ? ClaudeApiKeyBox.Password.Trim()
             : _clearClaudeKeyPending ? string.Empty : null;
+        var replacementMiniMaxKey = !string.IsNullOrWhiteSpace(MiniMaxApiKeyBox.Password)
+            ? MiniMaxApiKeyBox.Password.Trim()
+            : _clearMiniMaxKeyPending ? string.Empty : null;
 
         _settings.CodexPath = CodexPathBox.Text.Trim();
         _settings.AgyPath = AgyPathBox.Text.Trim();
         _settings.ClaudeQueryUrl = ClaudeQueryUrlBox.Text.Trim();
+        _settings.MiniMaxQueryUrl = MiniMaxQueryUrlBox.Text.Trim();
         _settings.NetworkAdapterId =
             NetworkCombo.SelectedItem is AdapterChoice choice ? choice.Id : string.Empty;
         _settings.AlwaysOnTop = AlwaysOnTopCheck.IsChecked == true;
@@ -1137,7 +1247,7 @@ public partial class MainWindow : Window
 
         try
         {
-            SettingsStore.Save(_settings, replacementKey, replacementClaudeKey);
+            SettingsStore.Save(_settings, replacementKey, replacementClaudeKey, replacementMiniMaxKey);
             _settings.LoadFailed = false;
         }
         catch (Exception)
@@ -1167,6 +1277,18 @@ public partial class MainWindow : Window
         if (replacementClaudeKey is not null)
         {
             _viewModel.Claude.NotConfigured();
+        }
+
+        _clearMiniMaxKeyPending = false;
+        MiniMaxApiKeyBox.Clear();
+        if (string.IsNullOrWhiteSpace(_settings.MiniMaxQueryUrl))
+        {
+            MiniMaxQueryUrlBox.Text = MiniMaxQuotaService.DefaultQueryUrl;
+        }
+        UpdateMiniMaxSettingsStatus();
+        if (replacementMiniMaxKey is not null)
+        {
+            _viewModel.MiniMax.NotConfigured();
         }
 
         Topmost = _settings.AlwaysOnTop;

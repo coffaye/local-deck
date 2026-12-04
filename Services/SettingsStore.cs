@@ -99,6 +99,12 @@ public sealed class AppSettings
     [JsonIgnore]
     public string ClaudeApiKey { get; set; } = string.Empty;
 
+    public string MiniMaxQueryUrl { get; set; } = string.Empty;
+    public string MiniMaxApiKeyProtected { get; set; } = string.Empty;
+
+    [JsonIgnore]
+    public string MiniMaxApiKey { get; set; } = string.Empty;
+
     [JsonIgnore]
     public bool ApiKeyCameFromEnvironment { get; set; }
 
@@ -173,6 +179,18 @@ public static class SettingsStore
             }
         }
 
+        if (!string.IsNullOrWhiteSpace(settings.MiniMaxApiKeyProtected))
+        {
+            try
+            {
+                settings.MiniMaxApiKey = Dpapi.Unprotect(settings.MiniMaxApiKeyProtected);
+            }
+            catch
+            {
+                settings.MiniMaxApiKey = string.Empty;
+            }
+        }
+
         if (string.IsNullOrWhiteSpace(settings.DeepSeekApiKey))
         {
             var envKey = Environment.GetEnvironmentVariable("DEEPSEEK_API_KEY");
@@ -195,7 +213,7 @@ public static class SettingsStore
     /// Passing an empty string removes the stored credential.
     /// </summary>
     public static void Save(AppSettings settings, string? replacementApiKey = null,
-        string? replacementClaudeApiKey = null)
+        string? replacementClaudeApiKey = null, string? replacementMiniMaxApiKey = null)
     {
         Directory.CreateDirectory(AppPaths.DataDirectory);
 
@@ -226,6 +244,20 @@ public static class SettingsStore
             {
                 settings.ClaudeApiKey = replacementClaudeApiKey.Trim();
                 settings.ClaudeApiKeyProtected = Dpapi.Protect(settings.ClaudeApiKey);
+            }
+        }
+
+        if (replacementMiniMaxApiKey is not null)
+        {
+            if (string.IsNullOrWhiteSpace(replacementMiniMaxApiKey))
+            {
+                settings.MiniMaxApiKeyProtected = string.Empty;
+                settings.MiniMaxApiKey = string.Empty;
+            }
+            else
+            {
+                settings.MiniMaxApiKey = replacementMiniMaxApiKey.Trim();
+                settings.MiniMaxApiKeyProtected = Dpapi.Protect(settings.MiniMaxApiKey);
             }
         }
 

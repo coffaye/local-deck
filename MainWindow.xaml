@@ -705,102 +705,161 @@
                             </Grid>
 
                             <!-- Cross dividers -->
-                            <Border Grid.Row="0" Grid.RowSpan="3" Grid.Column="1" Background="{StaticResource ScreenLineBrush}" Margin="0,1,0,1" />
+                            <Border Grid.Row="0" Grid.Column="1" Background="{StaticResource ScreenLineBrush}" Margin="0,1,0,1" />
                             <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Background="{StaticResource ScreenLineBrush}" Margin="1,0,1,0" />
 
-                            <!-- Bottom-Left: CLAUDE -->
-                            <Grid Grid.Row="2" Grid.Column="0" Margin="0,4,6,0"
-                                  ToolTip="{Binding Claude.HintText}">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                </Grid.RowDefinitions>
-                                <Grid>
-                                    <TextBlock Text="CLAUDE" FontFamily="{StaticResource MonoFont}" FontSize="7"
-                                               FontWeight="Bold" Foreground="{StaticResource ScreenTextBrush}" />
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <Ellipse Width="4" Height="4" Fill="{Binding Claude.StatusBrush}"
-                                                 VerticalAlignment="Center" Margin="0,0,3,0" />
-                                        <TextBlock Text="{Binding Claude.StatusText}" FontSize="5.5"
-                                                   Foreground="{Binding Claude.StatusBrush}" />
-                                    </StackPanel>
-                                </Grid>
-                                <Grid x:Name="ClaudeBalancePanel" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Stretch" Margin="0">
+                            <!-- Bottom row: CLAUDE | DEEPSEEK | MINIMAX -->
+                            <Grid Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,4,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="1" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="1" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Grid Grid.Column="0" Margin="0,0,5,0"
+                                      ToolTip="{Binding Claude.HintText}">
                                     <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" MinHeight="30" />
-                                        <RowDefinition Height="10" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
                                     </Grid.RowDefinitions>
-                                    <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <TextBlock x:Name="ClaudeCurrencyText" Text="{Binding Claude.CurrencySymbol}" FontFamily="{StaticResource NarrowFont}"
-                                                   FontSize="8" FontWeight="Bold" Foreground="{StaticResource ScreenMutedBrush}"
-                                                   VerticalAlignment="Bottom" Margin="0,0,2,3" />
-                                        <TextBlock x:Name="ClaudeBalanceValueText" Text="{Binding Claude.BalanceText}"
-                                                   FontFamily="{StaticResource DisplayFont}" FontSize="22"
-                                                   Foreground="{StaticResource AccentYellowBrush}"
+                                    <Grid>
+                                        <TextBlock Text="CLAUDE" FontFamily="{StaticResource MonoFont}" FontSize="7"
+                                                   FontWeight="Bold" Foreground="{StaticResource ScreenTextBrush}" />
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Ellipse Width="4" Height="4" Fill="{Binding Claude.StatusBrush}"
+                                                     VerticalAlignment="Center" Margin="0,0,3,0" />
+                                            <TextBlock Text="{Binding Claude.StatusText}" FontSize="5.5"
+                                                       Foreground="{Binding Claude.StatusBrush}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid x:Name="ClaudeBalancePanel" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Stretch" Margin="0">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" MinHeight="30" />
+                                            <RowDefinition Height="10" />
+                                        </Grid.RowDefinitions>
+                                        <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <TextBlock x:Name="ClaudeCurrencyText" Text="{Binding Claude.CurrencySymbol}" FontFamily="{StaticResource NarrowFont}"
+                                                       FontSize="8" FontWeight="Bold" Foreground="{StaticResource ScreenMutedBrush}"
+                                                       VerticalAlignment="Bottom" Margin="0,0,2,3" />
+                                            <TextBlock x:Name="ClaudeBalanceValueText" Text="{Binding Claude.BalanceText}"
+                                                       FontFamily="{StaticResource DisplayFont}" FontSize="22"
+                                                       Foreground="{StaticResource AccentYellowBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <TextBlock x:Name="ClaudeTodayText" Grid.Row="1" Text="{Binding Claude.TodayText}" FontSize="6.5"
+                                                   Foreground="{StaticResource ScreenMutedBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis" />
-                                    </StackPanel>
-                                    <TextBlock x:Name="ClaudeTodayText" Grid.Row="1" Text="{Binding Claude.TodayText}" FontSize="6.5"
-                                               Foreground="{StaticResource ScreenMutedBrush}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"
-                                               TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </Grid>
+
+                                <Border Grid.Column="1" Background="{StaticResource ScreenLineBrush}" Margin="0,1,0,1" />
+
+                                <Grid Grid.Column="2" Margin="5,0,5,0"
+                                      ToolTip="{Binding DeepSeek.HintText}">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <Grid>
+                                        <TextBlock Text="DEEPSEEK" FontFamily="{StaticResource MonoFont}" FontSize="7"
+                                                   FontWeight="Bold" Foreground="{StaticResource ScreenTextBrush}" />
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Ellipse Width="4" Height="4" Fill="{Binding DeepSeek.StatusBrush}"
+                                                     VerticalAlignment="Center" Margin="0,0,3,0" />
+                                            <TextBlock Text="{Binding DeepSeek.StatusText}" FontSize="5.5"
+                                                       Foreground="{Binding DeepSeek.StatusBrush}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid x:Name="DeepSeekBalancePanel" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Stretch" Margin="0">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" MinHeight="30" />
+                                            <RowDefinition Height="10" />
+                                        </Grid.RowDefinitions>
+                                        <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding DeepSeek.HasData}" Value="False">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Style>
+                                            <TextBlock x:Name="DeepSeekCurrencyText" Text="{Binding DeepSeek.CurrencySymbol}" FontFamily="{StaticResource NarrowFont}"
+                                                       FontSize="8" FontWeight="Bold" Foreground="{StaticResource ScreenMutedBrush}"
+                                                       VerticalAlignment="Bottom" Margin="0,0,2,3" />
+                                            <TextBlock x:Name="DeepSeekBalanceValueText" Text="{Binding DeepSeek.BalanceText}" FontFamily="{StaticResource DisplayFont}"
+                                                       FontSize="22" Foreground="{StaticResource AccentYellowBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Row="0" Text="—" FontFamily="{StaticResource MonoFont}" FontSize="15" HorizontalAlignment="Center"
+                                                   Foreground="{StaticResource ScreenDimBrush}" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding DeepSeek.HasData}" Value="False">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </Grid>
+
+                                <Border Grid.Column="3" Background="{StaticResource ScreenLineBrush}" Margin="0,1,0,1" />
+
+                                <Grid Grid.Column="4" Margin="5,0,0,0"
+                                      ToolTip="{Binding MiniMax.HintText}">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <Grid>
+                                        <TextBlock Text="MINIMAX" FontFamily="{StaticResource MonoFont}" FontSize="7"
+                                                   FontWeight="Bold" Foreground="{StaticResource ScreenTextBrush}" />
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Ellipse Width="4" Height="4" Fill="{Binding MiniMax.StatusBrush}"
+                                                     VerticalAlignment="Center" Margin="0,0,3,0" />
+                                            <TextBlock Text="{Binding MiniMax.StatusText}" FontSize="5.5"
+                                                       Foreground="{Binding MiniMax.StatusBrush}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Grid.Row="1" VerticalAlignment="Center" Margin="0,2,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="4" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <TextBlock Text="5H" FontSize="5" Foreground="{StaticResource ScreenDimBrush}"
+                                                       HorizontalAlignment="Center" />
+                                            <TextBlock Text="{Binding MiniMax.FiveHourText}" FontFamily="{StaticResource DisplayFont}"
+                                                       FontSize="13" Foreground="{Binding MiniMax.FiveHourBrush}"
+                                                       HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding MiniMax.FiveHourResetText}" FontSize="5"
+                                                       Foreground="{StaticResource ScreenDimBrush}"
+                                                       HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <TextBlock Text="7D" FontSize="5" Foreground="{StaticResource ScreenDimBrush}"
+                                                       HorizontalAlignment="Center" />
+                                            <TextBlock Text="{Binding MiniMax.WeeklyText}" FontFamily="{StaticResource DisplayFont}"
+                                                       FontSize="13" Foreground="{Binding MiniMax.WeeklyBrush}"
+                                                       HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding MiniMax.WeeklyResetText}" FontSize="5"
+                                                       Foreground="{StaticResource ScreenDimBrush}"
+                                                       HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Grid>
                                 </Grid>
                             </Grid>
 
-                            <!-- Bottom-Right: DEEPSEEK -->
-                            <Grid Grid.Row="2" Grid.Column="2" Margin="6,4,0,0"
-                                  ToolTip="{Binding DeepSeek.HintText}">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                </Grid.RowDefinitions>
-                                <Grid>
-                                    <TextBlock Text="DEEPSEEK" FontFamily="{StaticResource MonoFont}" FontSize="7"
-                                               FontWeight="Bold" Foreground="{StaticResource ScreenTextBrush}" />
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <Ellipse Width="4" Height="4" Fill="{Binding DeepSeek.StatusBrush}"
-                                                 VerticalAlignment="Center" Margin="0,0,3,0" />
-                                        <TextBlock Text="{Binding DeepSeek.StatusText}" FontSize="5.5"
-                                                   Foreground="{Binding DeepSeek.StatusBrush}" />
-                                    </StackPanel>
-                                </Grid>
-                                <Grid x:Name="DeepSeekBalancePanel" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Stretch" Margin="0">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" MinHeight="30" />
-                                        <RowDefinition Height="10" />
-                                    </Grid.RowDefinitions>
-                                    <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <StackPanel.Style>
-                                            <Style TargetType="StackPanel">
-                                                <Setter Property="Visibility" Value="Visible" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding DeepSeek.HasData}" Value="False">
-                                                        <Setter Property="Visibility" Value="Collapsed" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </StackPanel.Style>
-                                        <TextBlock x:Name="DeepSeekCurrencyText" Text="{Binding DeepSeek.CurrencySymbol}" FontFamily="{StaticResource NarrowFont}"
-                                                   FontSize="8" FontWeight="Bold" Foreground="{StaticResource ScreenMutedBrush}"
-                                                   VerticalAlignment="Bottom" Margin="0,0,2,3" />
-                                        <TextBlock x:Name="DeepSeekBalanceValueText" Text="{Binding DeepSeek.BalanceText}" FontFamily="{StaticResource DisplayFont}"
-                                                   FontSize="22" Foreground="{StaticResource AccentYellowBrush}"
-                                                   TextTrimming="CharacterEllipsis" />
-                                    </StackPanel>
-                                    <TextBlock Grid.Row="0" Text="—" FontFamily="{StaticResource MonoFont}" FontSize="15" HorizontalAlignment="Center"
-                                               Foreground="{StaticResource ScreenDimBrush}" VerticalAlignment="Center">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding DeepSeek.HasData}" Value="False">
-                                                        <Setter Property="Visibility" Value="Visible" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                </Grid>
-                            </Grid>
                         </Grid>
                     </Border>
                 </Grid>
@@ -910,6 +969,31 @@
                                         Width="36" Click="TestGemini_Click" />
                             </Grid>
                             <TextBlock x:Name="GeminiStatusText" Text="" Style="{StaticResource CompactCaptionStyle}"
+                                       FontSize="6.5" Foreground="{StaticResource ScreenMutedBrush}" Margin="0,2,0,0"
+                                       TextTrimming="CharacterEllipsis" />
+
+                            <TextBlock Text="MiniMax Key（M Plan）" Style="{StaticResource MiniFieldLabelStyle}" Margin="0,5,0,2" />
+                            <Grid Height="26">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <PasswordBox x:Name="MiniMaxApiKeyBox" Style="{StaticResource MiniPasswordBoxStyle}"
+                                             ToolTip="M Plan 订阅 Key，不是普通按量计费 API Key；本机 DPAPI 加密保存" />
+                                <Button Grid.Column="2" Content="测试" Style="{StaticResource MiniButtonStyle}"
+                                        Width="36" Click="TestMiniMax_Click" />
+                                <Button Grid.Column="4" Content="清除" Style="{StaticResource MiniButtonStyle}"
+                                        Width="36" Click="ClearMiniMaxKey_Click" />
+                            </Grid>
+                            <TextBlock Text="MiniMax 查询地址" Style="{StaticResource MiniFieldLabelStyle}" Margin="0,4,0,2" />
+                            <Grid Height="26">
+                                <TextBox x:Name="MiniMaxQueryUrlBox" Style="{StaticResource MiniTextBoxStyle}"
+                                         ToolTip="默认使用 MiniMax 中国站 /v1/token_plan/remains；国际站可改" />
+                            </Grid>
+                            <TextBlock x:Name="MiniMaxStatusText" Text="尚未配置" Style="{StaticResource CompactCaptionStyle}"
                                        FontSize="6.5" Foreground="{StaticResource ScreenMutedBrush}" Margin="0,2,0,0"
                                        TextTrimming="CharacterEllipsis" />
                         </StackPanel>
