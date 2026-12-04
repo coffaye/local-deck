@@ -467,8 +467,9 @@ public partial class MainWindow : Window
         var codex = RefreshCodexAsync(cancellationToken);
         var gemini = RefreshGeminiAsync(cancellationToken);
         var claude = RefreshClaudeAsync(cancellationToken);
+        var miniMax = RefreshMiniMaxAsync(cancellationToken);
         var deepSeek = RefreshDeepSeekAsync(cancellationToken);
-        await Task.WhenAll(codex, gemini, claude, deepSeek);
+        await Task.WhenAll(codex, gemini, claude, miniMax, deepSeek);
     }
 
     private async Task RefreshGeminiAsync(CancellationToken cancellationToken)
