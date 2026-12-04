@@ -56,27 +56,19 @@ public sealed class MiniMaxQuotaService
             throw new MiniMaxQuotaException("MiniMax 查询地址无效");
         }
 
-        using var request = new HttpRequestMessage(HttpMethod.Get, uri);
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey.Trim());
-        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        request.Headers.TryAddWithoutValidation("User-Agent", "LocalDeck/1.9.0");
+        using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        attemptCts.CancelAfter(TimeSpan.FromSeconds(15));
 
-        HttpResponseMessage response;
         try
         {
-            response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            throw new MiniMaxQuotaException($"MiniMax 查询失败：{ex.GetType().Name}");
-        }
+            using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey.Trim());
+            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            request.Headers.TryAddWithoutValidation("User-Agent", "LocalDeck/1.9.1");
 
-        using (response)
-        {
+            using var response = await Http.SendAsync(
+                request, HttpCompletionOption.ResponseContentRead, attemptCts.Token);
+
             if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
             {
                 throw new MiniMaxQuotaException("MiniMax Key 无效或没有 M Plan 权限");
@@ -87,16 +79,29 @@ public sealed class MiniMaxQuotaService
                 throw new MiniMaxQuotaException($"MiniMax 查询失败（{(int)response.StatusCode}）");
             }
 
-            try
-            {
-                await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-                using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
-                return ParseQuota(document.RootElement, DateTimeOffset.Now, url);
-            }
-            catch (JsonException)
-            {
-                throw new MiniMaxQuotaException("MiniMax 返回了无法识别的数据");
-            }
+            var payload = await response.Content.ReadAsStringAsync(attemptCts.Token);
+            using var document = JsonDocument.Parse(payload);
+            return ParseQuota(document.RootElement, DateTimeOffset.Now, url);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new MiniMaxQuotaException("MiniMax 查询超时");
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (JsonException)
+        {
+            throw new MiniMaxQuotaException("MiniMax 返回了无法识别的数据");
+        }
+        catch (MiniMaxQuotaException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            throw new MiniMaxQuotaException($"MiniMax 查询失败：{ex.GetType().Name}");
         }
     }
 
