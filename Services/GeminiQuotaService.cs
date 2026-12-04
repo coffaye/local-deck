@@ -370,14 +370,14 @@ public sealed class GeminiQuotaService
                          windows.FirstOrDefault(w => w.Label?.Contains("7", StringComparison.OrdinalIgnoreCase) == true);
             var id = TryGetString(group, "id") ??
                      TryGetString(group, "groupId") ??
-                     (shortName == "GEMINI" ? "gemini" : shortName == "CLAUDE/GPT" ? "3p" : shortName.ToLowerInvariant());
+                     (shortName == "GEMINI" ? "gemini" : shortName == "CLAUDE" ? "3p" : shortName.ToLowerInvariant());
             var description = TryGetString(group, "description");
 
             result.Add(new GeminiQuotaGroup(id, displayName, shortName, fiveHour, weekly, description));
         }
 
         // Keep Gemini first so the existing "primary = Gemini 5h" convention is
-        // preserved; Claude/GPT is always the second row.
+        // preserved; Claude is always the second row.
         return result
             .OrderBy(g => g.ShortName == "GEMINI" ? 0 : 1)
             .ThenBy(g => g.DisplayName, StringComparer.OrdinalIgnoreCase)
@@ -391,7 +391,7 @@ public sealed class GeminiQuotaService
             displayName.Contains("gpt", StringComparison.OrdinalIgnoreCase) ||
             displayName.Contains("3p", StringComparison.OrdinalIgnoreCase))
         {
-            return "CLAUDE/GPT";
+            return "CLAUDE";
         }
 
         var trimmed = displayName.Trim();

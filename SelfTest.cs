@@ -136,7 +136,7 @@ public static class SelfTest
                    parsed.Groups[0].ShortName == "GEMINI" &&
                    parsed.Groups[0].FiveHour?.RemainingPercent == 86 &&
                    parsed.Groups[0].Weekly?.RemainingPercent == 92 &&
-                   parsed.Groups[1].ShortName == "CLAUDE/GPT" &&
+                   parsed.Groups[1].ShortName == "CLAUDE" &&
                    parsed.Groups[1].Weekly?.RemainingPercent == 100;
         });
 

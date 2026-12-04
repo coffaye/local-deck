@@ -546,7 +546,7 @@ public sealed class GeminiQuotaCardViewModel : ObservableObject
             new GeminiQuotaGroup("gemini", "Gemini Models", "GEMINI", null, null, null),
             DateTimeOffset.Now));
         Groups.Add(new GeminiQuotaGroupViewModel(
-            new GeminiQuotaGroup("3p", "Claude and GPT models", "CLAUDE/GPT", null, null, null),
+            new GeminiQuotaGroup("3p", "Claude and GPT models", "CLAUDE", null, null, null),
             DateTimeOffset.Now));
     }
 
@@ -893,7 +893,7 @@ public sealed class DashboardViewModel : ObservableObject
                 new GeminiQuotaWindow(86, 300, DateTimeOffset.Now.AddHours(2).AddMinutes(14).ToUnixTimeSeconds(), "5 小时"),
                 new GeminiQuotaWindow(92, 10080, DateTimeOffset.Now.AddDays(5).ToUnixTimeSeconds(), "7 天"),
                 null),
-            new GeminiQuotaGroup("3p", "Claude and GPT models", "CLAUDE/GPT",
+            new GeminiQuotaGroup("3p", "Claude and GPT models", "CLAUDE",
                 new GeminiQuotaWindow(100, 300, null, "5 小时"),
                 new GeminiQuotaWindow(100, 10080, null, "7 天"),
                 null)
