@@ -157,19 +157,19 @@ public partial class MainWindow : Window
     private void ApplyWindowCardSizing(double labelFontSize, FontWeight labelWeight,
         double valueFontSize, double barHeight, double resetFontSize)
     {
-        foreach (var label in new[] { CodexPrimaryLabelText, CodexSecondaryLabelText, GeminiPrimaryLabelText, GeminiSecondaryLabelText })
+        foreach (var label in new[] { CodexPrimaryLabelText, CodexSecondaryLabelText })
         {
             label.Visibility = Visibility.Visible;
             label.FontSize = labelFontSize;
             label.FontWeight = labelWeight;
         }
 
-        foreach (var value in new[] { CodexPrimaryValueText, CodexSecondaryValueText, GeminiPrimaryValueText, GeminiSecondaryValueText })
+        foreach (var value in new[] { CodexPrimaryValueText, CodexSecondaryValueText })
         {
             value.FontSize = valueFontSize;
         }
 
-        foreach (var bar in new[] { CodexPrimaryBar, CodexSecondaryBar, GeminiPrimaryBar, GeminiSecondaryBar })
+        foreach (var bar in new[] { CodexPrimaryBar, CodexSecondaryBar })
         {
             bar.Height = barHeight;
         }
@@ -177,9 +177,7 @@ public partial class MainWindow : Window
         foreach (var reset in new[]
                  {
                      CodexPrimaryResetPrefix, CodexPrimaryResetText,
-                     CodexSecondaryResetPrefix, CodexSecondaryResetText,
-                     GeminiPrimaryResetPrefix, GeminiPrimaryResetText,
-                     GeminiSecondaryResetPrefix, GeminiSecondaryResetText
+                     CodexSecondaryResetPrefix, CodexSecondaryResetText
                  })
         {
             reset.FontSize = resetFontSize;
@@ -1002,10 +1000,10 @@ public partial class MainWindow : Window
         {
             var result = await Task.Run(() => probe.GetQuotaAsync(CancellationToken.None));
             _viewModel.Gemini.Apply(result);
-            var p = result.Primary is not null ? $"{result.Primary.RemainingPercent}%" : "—";
-            var s = result.Secondary is not null ? $" / {result.Secondary.RemainingPercent}%" : string.Empty;
+            var summary = string.Join(" · ", result.Groups.Select(g =>
+                $"{g.ShortName} {g.FiveHour?.RemainingPercent.ToString() ?? "—"}/{g.Weekly?.RemainingPercent.ToString() ?? "—"}%"));
             GeminiStatusText.Foreground = UiBrushes.Lime;
-            GeminiStatusText.Text = $"查询成功 · 剩余 {p}{s}（尚未保存）";
+            GeminiStatusText.Text = $"查询成功 · {summary}（尚未保存）";
         }
         catch (GeminiQuotaException ex)
         {

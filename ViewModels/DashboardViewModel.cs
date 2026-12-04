@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
@@ -439,6 +440,56 @@ public sealed class ClaudeBalanceCardViewModel : ObservableObject
     }
 }
 
+public sealed class GeminiQuotaGroupViewModel
+{
+    public GeminiQuotaGroupViewModel(GeminiQuotaGroup group, DateTimeOffset observedAt)
+    {
+        Id = group.Id;
+        DisplayName = group.DisplayName;
+        ShortName = group.ShortName;
+        FiveHourText = Percent(group.FiveHour);
+        WeeklyText = Percent(group.Weekly);
+        FiveHourResetText = Reset(group.FiveHour, observedAt);
+        WeeklyResetText = Reset(group.Weekly, observedAt);
+        FiveHourBrush = group.FiveHour is null ? UiBrushes.Muted : Tone(group.FiveHour.RemainingPercent);
+        WeeklyBrush = group.Weekly is null ? UiBrushes.Muted : Tone(group.Weekly.RemainingPercent);
+        ToolTip = string.IsNullOrWhiteSpace(group.Description)
+            ? group.DisplayName
+            : $"{group.DisplayName}\n{group.Description}";
+    }
+
+    public string Id { get; }
+    public string DisplayName { get; }
+    public string ShortName { get; }
+    public string FiveHourText { get; }
+    public string WeeklyText { get; }
+    public string FiveHourResetText { get; }
+    public string WeeklyResetText { get; }
+    public Brush FiveHourBrush { get; }
+    public Brush WeeklyBrush { get; }
+    public string ToolTip { get; }
+
+    private static string Percent(GeminiQuotaWindow? window) =>
+        window is null ? "—" : $"{Math.Clamp(window.RemainingPercent, 0, 100)}%";
+
+    private static string Reset(GeminiQuotaWindow? window, DateTimeOffset now)
+    {
+        if (window is null) return "—";
+        if (window.ResetsAt is null)
+        {
+            return window.RemainingPercent >= 100 ? "—" : "待重置";
+        }
+
+        return CodexQuotaService.FormatReset(window.ResetsAt, now);
+    }
+
+    private static Brush Tone(int remainingPercent)
+    {
+        var used = 100 - Math.Clamp(remainingPercent, 0, 100);
+        return used >= 90 ? UiBrushes.Orange : used >= 70 ? UiBrushes.Amber : UiBrushes.Lime;
+    }
+}
+
 public sealed class GeminiQuotaCardViewModel : ObservableObject
 {
     private string _planText = string.Empty;
@@ -461,6 +512,8 @@ public sealed class GeminiQuotaCardViewModel : ObservableObject
     private Brush _primaryBrush = UiBrushes.Muted;
     private Brush _secondaryBrush = UiBrushes.Muted;
 
+    public ObservableCollection<GeminiQuotaGroupViewModel> Groups { get; } = new();
+
     public string PlanText { get => _planText; set => Set(ref _planText, value); }
     public string StatusText { get => _statusText; set => Set(ref _statusText, value); }
     public string PrimaryLabel { get => _primaryLabel; set => Set(ref _primaryLabel, value); }
@@ -480,6 +533,22 @@ public sealed class GeminiQuotaCardViewModel : ObservableObject
     public Brush StatusBrush { get => _statusBrush; set => Set(ref _statusBrush, value); }
     public Brush PrimaryBrush { get => _primaryBrush; set => Set(ref _primaryBrush, value); }
     public Brush SecondaryBrush { get => _secondaryBrush; set => Set(ref _secondaryBrush, value); }
+
+    public GeminiQuotaCardViewModel()
+    {
+        AddPlaceholderGroups();
+    }
+
+    private void AddPlaceholderGroups()
+    {
+        Groups.Clear();
+        Groups.Add(new GeminiQuotaGroupViewModel(
+            new GeminiQuotaGroup("gemini", "Gemini Models", "GEMINI", null, null, null),
+            DateTimeOffset.Now));
+        Groups.Add(new GeminiQuotaGroupViewModel(
+            new GeminiQuotaGroup("3p", "Claude and GPT models", "CLAUDE/GPT", null, null, null),
+            DateTimeOffset.Now));
+    }
 
     public void BeginLoading(bool configured)
     {
@@ -505,6 +574,16 @@ public sealed class GeminiQuotaCardViewModel : ObservableObject
         IsConfigured = true;
         IsUnavailable = false;
         IsLoading = false;
+        Groups.Clear();
+        foreach (var group in result.Groups)
+        {
+            Groups.Add(new GeminiQuotaGroupViewModel(group, result.ObservedAt));
+        }
+        if (Groups.Count == 0)
+        {
+            AddPlaceholderGroups();
+        }
+
         PlanText = string.IsNullOrWhiteSpace(result.PlanType) ? string.Empty : result.PlanType.ToUpperInvariant();
         SourceText = $"{result.Source} · {result.ObservedAt:HH:mm}";
 
@@ -540,7 +619,8 @@ public sealed class GeminiQuotaCardViewModel : ObservableObject
             SecondaryBrush = UiBrushes.Muted;
         }
 
-        var lowestRemaining = new[] { result.Primary, result.Secondary }
+        var lowestRemaining = result.Groups
+            .SelectMany(g => new[] { g.FiveHour, g.Weekly })
             .Where(w => w is not null)
             .Select(w => w!.RemainingPercent)
             .DefaultIfEmpty(100)
@@ -556,7 +636,7 @@ public sealed class GeminiQuotaCardViewModel : ObservableObject
         {
             StatusText = "注意";
             StatusBrush = UiBrushes.Amber;
-            HintText = "Gemini 额度偏低";
+            HintText = "Antigravity 额度偏低";
         }
         else
         {
@@ -597,6 +677,7 @@ public sealed class GeminiQuotaCardViewModel : ObservableObject
         IsConfigured = false;
         IsLoading = false;
         IsUnavailable = false;
+        AddPlaceholderGroups();
         PlanText = string.Empty;
         StatusText = "未配置";
         StatusBrush = UiBrushes.Muted;
@@ -621,6 +702,7 @@ public sealed class GeminiQuotaCardViewModel : ObservableObject
         IsUnavailable = true;
         if (!HasData)
         {
+            AddPlaceholderGroups();
             PlanText = string.Empty;
             PrimaryRemainingText = "—";
             SecondaryRemainingText = "—";
@@ -805,10 +887,17 @@ public sealed class DashboardViewModel : ObservableObject
             new CodexQuotaWindow(100, 300, DateTimeOffset.Now.AddMinutes(39).ToUnixTimeSeconds()),
             new CodexQuotaWindow(0, 10080, DateTimeOffset.Now.AddDays(6).ToUnixTimeSeconds()),
             "plus", 2, "APP-SERVER", now, false, null));
-        Gemini.Apply(new GeminiQuotaResult(
-            new GeminiQuotaWindow(86, 300, DateTimeOffset.Now.AddHours(2).AddMinutes(14).ToUnixTimeSeconds(), "5 小时"),
-            new GeminiQuotaWindow(92, 10080, DateTimeOffset.Now.AddDays(5).ToUnixTimeSeconds(), "7 天"),
-            "pro", "AGY-CLI", now, false, null));
+        Gemini.Apply(new GeminiQuotaResult(new[]
+        {
+            new GeminiQuotaGroup("gemini", "Gemini Models", "GEMINI",
+                new GeminiQuotaWindow(86, 300, DateTimeOffset.Now.AddHours(2).AddMinutes(14).ToUnixTimeSeconds(), "5 小时"),
+                new GeminiQuotaWindow(92, 10080, DateTimeOffset.Now.AddDays(5).ToUnixTimeSeconds(), "7 天"),
+                null),
+            new GeminiQuotaGroup("3p", "Claude and GPT models", "CLAUDE/GPT",
+                new GeminiQuotaWindow(100, 300, null, "5 小时"),
+                new GeminiQuotaWindow(100, 10080, null, "7 天"),
+                null)
+        }, "pro", "AGY-CLI", now, false, null));
         Claude.Apply(new ClaudeUsageResult(
             true, 76.18m, 0.89m, "USD", "unrestricted", now, "https://api.aijws.com/v1/usage"));
         DeepSeek.Apply(new DeepSeekBalanceResult(

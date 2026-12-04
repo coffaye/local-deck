@@ -13,14 +13,27 @@ public sealed record GeminiQuotaWindow(
     long? ResetsAt,
     string? Label = null);
 
+public sealed record GeminiQuotaGroup(
+    string Id,
+    string DisplayName,
+    string ShortName,
+    GeminiQuotaWindow? FiveHour,
+    GeminiQuotaWindow? Weekly,
+    string? Description);
+
 public sealed record GeminiQuotaResult(
-    GeminiQuotaWindow? Primary,
-    GeminiQuotaWindow? Secondary,
+    IReadOnlyList<GeminiQuotaGroup> Groups,
     string? PlanType,
     string Source,
     DateTimeOffset ObservedAt,
     bool IsStale,
-    string? Note);
+    string? Note)
+{
+    // Backward-compatible aliases for callers that still think in terms of
+    // the first/Gemini group. New UI binds Groups directly.
+    public GeminiQuotaWindow? Primary => Groups.Count > 0 ? Groups[0].FiveHour : null;
+    public GeminiQuotaWindow? Secondary => Groups.Count > 0 ? Groups[0].Weekly : null;
+}
 
 public sealed class GeminiQuotaException : Exception
 {
@@ -293,19 +306,14 @@ public sealed class GeminiQuotaService
         if (obj.ValueKind != JsonValueKind.Object) return null;
         var plan = ExtractPlan(obj) ?? inheritedPlan;
 
-        // Pattern 1: groups[] -> buckets[]
+        // Pattern 1: groups[] -> buckets[]. Keep every group, not only Gemini:
+        // agy exposes both "Gemini Models" and "Claude and GPT models".
         if (obj.TryGetProperty("groups", out var groups) && groups.ValueKind == JsonValueKind.Array)
         {
-            var selectedGroup = SelectGeminiGroup(groups);
-            if (selectedGroup is { } group &&
-                group.TryGetProperty("buckets", out var groupBuckets) &&
-                groupBuckets.ValueKind == JsonValueKind.Array)
+            var parsedGroups = ParseGroups(groups);
+            if (parsedGroups.Count > 0)
             {
-                var windows = ParseBucketArray(groupBuckets);
-                if (windows.Count > 0)
-                {
-                    return BuildResultFromWindows(windows, plan, "AGY-CLI", observedAt);
-                }
+                return BuildResult(parsedGroups, plan, "AGY-CLI", observedAt);
             }
         }
 
@@ -336,44 +344,58 @@ public sealed class GeminiQuotaService
         return null;
     }
 
-    private static JsonElement? SelectGeminiGroup(JsonElement groups)
+    private static List<GeminiQuotaGroup> ParseGroups(JsonElement groups)
     {
-        JsonElement? firstWithBuckets = null;
+        var result = new List<GeminiQuotaGroup>();
         foreach (var group in groups.EnumerateArray())
         {
-            if (group.ValueKind != JsonValueKind.Object) continue;
-            if (!group.TryGetProperty("buckets", out var buckets) ||
-                buckets.ValueKind != JsonValueKind.Array ||
-                buckets.GetArrayLength() == 0)
+            if (group.ValueKind != JsonValueKind.Object ||
+                !group.TryGetProperty("buckets", out var buckets) ||
+                buckets.ValueKind != JsonValueKind.Array)
             {
                 continue;
             }
 
-            firstWithBuckets ??= group;
+            var windows = ParseBucketArray(buckets);
+            if (windows.Count == 0) continue;
 
-            var name = TryGetString(group, "displayName") ??
-                       TryGetString(group, "name") ??
-                       TryGetString(group, "groupId") ??
-                       string.Empty;
-            if (name.Contains("gemini", StringComparison.OrdinalIgnoreCase))
-            {
-                return group;
-            }
+            var displayName = TryGetString(group, "displayName") ??
+                              TryGetString(group, "name") ??
+                              TryGetString(group, "groupId") ??
+                              "Antigravity";
+            var shortName = GroupShortName(displayName);
+            var fiveHour = windows.FirstOrDefault(w => w.WindowMinutes == 300) ??
+                           windows.FirstOrDefault(w => w.Label?.Contains("5", StringComparison.OrdinalIgnoreCase) == true);
+            var weekly = windows.FirstOrDefault(w => w.WindowMinutes == 10080) ??
+                         windows.FirstOrDefault(w => w.Label?.Contains("7", StringComparison.OrdinalIgnoreCase) == true);
+            var id = TryGetString(group, "id") ??
+                     TryGetString(group, "groupId") ??
+                     (shortName == "GEMINI" ? "gemini" : shortName == "CLAUDE/GPT" ? "3p" : shortName.ToLowerInvariant());
+            var description = TryGetString(group, "description");
 
-            foreach (var bucket in buckets.EnumerateArray())
-            {
-                var id = TryGetString(bucket, "id") ??
-                         TryGetString(bucket, "bucketId") ??
-                         TryGetString(bucket, "modelId") ??
-                         string.Empty;
-                if (id.Contains("gemini", StringComparison.OrdinalIgnoreCase))
-                {
-                    return group;
-                }
-            }
+            result.Add(new GeminiQuotaGroup(id, displayName, shortName, fiveHour, weekly, description));
         }
 
-        return firstWithBuckets;
+        // Keep Gemini first so the existing "primary = Gemini 5h" convention is
+        // preserved; Claude/GPT is always the second row.
+        return result
+            .OrderBy(g => g.ShortName == "GEMINI" ? 0 : 1)
+            .ThenBy(g => g.DisplayName, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    private static string GroupShortName(string displayName)
+    {
+        if (displayName.Contains("gemini", StringComparison.OrdinalIgnoreCase)) return "GEMINI";
+        if (displayName.Contains("claude", StringComparison.OrdinalIgnoreCase) ||
+            displayName.Contains("gpt", StringComparison.OrdinalIgnoreCase) ||
+            displayName.Contains("3p", StringComparison.OrdinalIgnoreCase))
+        {
+            return "CLAUDE/GPT";
+        }
+
+        var trimmed = displayName.Trim();
+        return trimmed.Length <= 12 ? trimmed.ToUpperInvariant() : trimmed[..12].ToUpperInvariant();
     }
 
     private static List<GeminiQuotaWindow> ParseBucketArray(JsonElement buckets)
@@ -572,16 +594,26 @@ public sealed class GeminiQuotaService
         var ordered = windows
             .OrderBy(w => w.WindowMinutes > 0 ? w.WindowMinutes : int.MaxValue)
             .ToList();
-        var primary = ordered.ElementAtOrDefault(0);
-        var secondary = ordered.ElementAtOrDefault(1);
-        return BuildResult(primary, secondary, plan, source, observedAt);
+        var group = new GeminiQuotaGroup(
+            "gemini", "Gemini Models", "GEMINI",
+            ordered.ElementAtOrDefault(0), ordered.ElementAtOrDefault(1), null);
+        return BuildResult(new[] { group }, plan, source, observedAt);
     }
 
     private static GeminiQuotaResult BuildResult(
-        GeminiQuotaWindow? primary, GeminiQuotaWindow? secondary, string? plan, string source, DateTimeOffset observedAt)
+        IReadOnlyList<GeminiQuotaGroup> groups, string? plan, string source, DateTimeOffset observedAt)
     {
         var normalizedPlan = NormalizePlan(plan);
-        return new GeminiQuotaResult(primary, secondary, normalizedPlan, source, observedAt, false, null);
+        return new GeminiQuotaResult(groups, normalizedPlan, source, observedAt, false, null);
+    }
+
+    private static GeminiQuotaResult BuildResult(
+        GeminiQuotaWindow? primary, GeminiQuotaWindow? secondary, string? plan, string source,
+        DateTimeOffset observedAt)
+    {
+        var group = new GeminiQuotaGroup(
+            "gemini", "Gemini Models", "GEMINI", primary, secondary, null);
+        return BuildResult(new[] { group }, plan, source, observedAt);
     }
 
     private static string? ExtractPlan(JsonElement obj)

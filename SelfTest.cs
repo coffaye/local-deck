@@ -132,10 +132,12 @@ public static class SelfTest
             var parsed = GeminiQuotaService.ParseAgyOutput(json, DateTimeOffset.Now);
             return parsed is not null &&
                    parsed.PlanType == "PRO" &&
-                   parsed.Primary?.RemainingPercent == 86 &&
-                   parsed.Primary?.WindowMinutes == 300 &&
-                   parsed.Secondary?.RemainingPercent == 92 &&
-                   parsed.Secondary?.WindowMinutes == 10080;
+                   parsed.Groups.Count == 2 &&
+                   parsed.Groups[0].ShortName == "GEMINI" &&
+                   parsed.Groups[0].FiveHour?.RemainingPercent == 86 &&
+                   parsed.Groups[0].Weekly?.RemainingPercent == 92 &&
+                   parsed.Groups[1].ShortName == "CLAUDE/GPT" &&
+                   parsed.Groups[1].Weekly?.RemainingPercent == 100;
         });
 
         Check("Gemini agy envelope text parse", () =>
@@ -154,16 +156,16 @@ public static class SelfTest
         Check("Gemini agy command.data JSON parse", () =>
         {
             const string json = """
-            {"conversation_id":"","status":"SUCCESS","response":"Gemini Models\tWeekly Limit Remaining\t96%\t2026-12-04T10:47:19Z\n","command":{"name":"usage","data":{"groups":[{"name":"Gemini Models","buckets":[{"id":"gemini-weekly","name":"Weekly Limit Remaining","window":"weekly","remaining_fraction":0.9631,"reset_time":"2026-12-04T10:47:19Z"},{"id":"gemini-5h","name":"Five Hour Limit Remaining","window":"5h","remaining_fraction":0.85,"reset_time":"2026-11-27T15:47:19Z"}]},{"name":"Claude and GPT models","buckets":[{"id":"3p-weekly","window":"weekly","remaining_fraction":1.0,"reset_time":"1970-01-01T00:00:00Z"}]}]}}}
+            {"conversation_id":"","status":"SUCCESS","response":"Gemini Models\tWeekly Limit Remaining\t96%\t2026-12-04T10:47:19Z\n","command":{"name":"usage","data":{"groups":[{"name":"Gemini Models","buckets":[{"id":"gemini-weekly","name":"Weekly Limit Remaining","window":"weekly","remaining_fraction":0.9631,"reset_time":"2026-12-04T10:47:19Z"},{"id":"gemini-5h","name":"Five Hour Limit Remaining","window":"5h","remaining_fraction":0.85,"reset_time":"2026-11-27T15:47:19Z"}]},{"name":"Claude and GPT models","buckets":[{"id":"3p-weekly","window":"weekly","remaining_fraction":1.0,"reset_time":"1970-01-01T00:00:00Z"},{"id":"3p-5h","window":"5h","remaining_fraction":1.0,"reset_time":"1970-01-01T00:00:00Z"}]}]}}}
             """;
             var parsed = GeminiQuotaService.ParseAgyOutput(json, DateTimeOffset.Now);
             return parsed is not null &&
-                   parsed.Primary?.RemainingPercent == 85 &&
-                   parsed.Primary?.WindowMinutes == 300 &&
-                   parsed.Primary?.ResetsAt is > 0 &&
-                   parsed.Secondary?.RemainingPercent == 96 &&
-                   parsed.Secondary?.WindowMinutes == 10080 &&
-                   parsed.Secondary?.ResetsAt is > 0;
+                   parsed.Groups.Count == 2 &&
+                   parsed.Groups[0].FiveHour?.RemainingPercent == 85 &&
+                   parsed.Groups[0].Weekly?.RemainingPercent == 96 &&
+                   parsed.Groups[1].FiveHour?.RemainingPercent == 100 &&
+                   parsed.Groups[1].Weekly?.RemainingPercent == 100 &&
+                   parsed.Groups[1].FiveHour?.ResetsAt is null;
         });
 
         Check("Gemini agy epoch-zero reset normalized to null", () =>
@@ -211,3 +213,5 @@ public static class SelfTest
         return failures == 0;
     }
 }
+
+
