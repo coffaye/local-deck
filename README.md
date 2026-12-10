@@ -1,4 +1,4 @@
-# 桌仪 · LocalDeck 1.9.1
+# 桌仪 · LocalDeck 1.9.2
 
 一个 Windows 11 桌面迷你仪表：CPU、内存、温度、NVIDIA GPU、网络，以及 Codex、Antigravity、Claude、DeepSeek、MiniMax 五路额度与余额，全部放进一块 **360 × 360** 的方形 LCD。
 
@@ -17,7 +17,7 @@
   - **性能优先**：CPU / 内存大数字在上，历史曲线居中，额度区在底部。
   - **额度优先**：额度区置顶并放大五路数值；CPU / 内存缩小，曲线下移，传感器行留底部。
 - **额度区（上排 2 卡 / 下排 3 卡）**：在保持 `360 × 360` 窗口不变的前提下重新排布：
-  - 上排：`CODEX`（5 小时 / 7 天，各自重置时间显示在对应数值下方）｜`ANTIGRAVITY`（卡内分 `GEMINI` 和 `CLAUDE` 两组，各显示 5H / 7D 剩余与重置）。
+  - 上排：`CODEX`（5H / 7D，各自重置时间显示在对应数值下方）｜`ANTIGRAVITY`（卡内分 `GEMINI` 和 `CLAUDE` 两组，各显示 5H / 7D 剩余与重置）。
   - 下排：`CLAUDE`（API 余额）｜`DEEPSEEK`（余额）｜`MINIMAX`（M Plan 5H / 7D）。
   - Claude / DeepSeek 的金额使用相同的固定行高和居中规则；Claude 的「今日」放在金额行下方的独立保留行，不会把金额本身推高或缩小。
   - 上排保持 Codex / Antigravity 两卡，下排由 Claude / DeepSeek 两块扩展为 **Claude / DeepSeek / MiniMax 三块**；顶部、高度和整体 360 × 360 不变。
@@ -68,7 +68,7 @@ Release 资产：
 
 ### Codex 额度
 
-展示 5 小时 / 7 天剩余额度、重置时间、可用重置次数和计划类型。读取链路只读，不消费额度、不执行重置：
+展示 5H / 7D 剩余额度与各自的重置时间。读取链路只读，不消费额度、不执行重置：
 
 1. 本机 `codex app-server` 的只读 JSON-RPC；
 2. 本机 Codex 登录态；

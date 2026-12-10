@@ -506,8 +506,7 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Margin="0,0,4,0">
-                            <TextBlock Text="核显" Style="{StaticResource CompactCaptionStyle}" FontSize="7"
-                                       ToolTip="{Binding IntegratedGpuName, StringFormat={}{0} · 温度不可用}" />
+                            <TextBlock Text="核显" Style="{StaticResource CompactCaptionStyle}" FontSize="7" />
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding IntegratedGpuUsage}" FontFamily="{StaticResource DisplayFont}"
                                            FontSize="11" Foreground="{StaticResource AccentCyanBrush}" VerticalAlignment="Bottom" />
@@ -521,8 +520,7 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Margin="0,0,4,0">
-                            <TextBlock Text="独显" Style="{StaticResource CompactCaptionStyle}" FontSize="7"
-                                       ToolTip="{Binding DiscreteGpuName}" />
+                            <TextBlock Text="独显" Style="{StaticResource CompactCaptionStyle}" FontSize="7" />
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding DiscreteGpuUsage}" FontFamily="{StaticResource DisplayFont}"
                                            FontSize="11" Foreground="{StaticResource AccentCyanBrush}" VerticalAlignment="Bottom" />
@@ -581,8 +579,6 @@
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="CODEX" FontFamily="{StaticResource MonoFont}" FontSize="7"
                                                    FontWeight="Bold" Foreground="{StaticResource ScreenTextBrush}" />
-                                        <TextBlock Text="{Binding Codex.PlanText}" FontFamily="{StaticResource MonoFont}"
-                                                   FontSize="5.5" Foreground="{StaticResource AccentYellowBrush}" Margin="3,1,0,0" />
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                         <Ellipse Width="4" Height="4" Fill="{Binding Codex.StatusBrush}"
@@ -608,8 +604,7 @@
                                                                Value="{Binding Codex.PrimaryRemaining}"
                                                                Fill="{Binding Codex.PrimaryBrush}"
                                                                Track="{StaticResource ScreenTrackBrush}" SegmentCount="18" />
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,1.5,0,0"
-                                                    ToolTip="{Binding Codex.ResetCreditsText}">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,1.5,0,0">
                                             <TextBlock x:Name="CodexPrimaryResetPrefix" Text="↻ " FontSize="5.5" Foreground="{StaticResource ScreenDimBrush}" />
                                             <TextBlock x:Name="CodexPrimaryResetText" Text="{Binding Codex.PrimaryResetText}" FontSize="5.5"
                                                        Foreground="{StaticResource ScreenDimBrush}"
@@ -626,8 +621,7 @@
                                                                Value="{Binding Codex.SecondaryRemaining}"
                                                                Fill="{Binding Codex.SecondaryBrush}"
                                                                Track="{StaticResource ScreenTrackBrush}" SegmentCount="18" />
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,1.5,0,0"
-                                                    ToolTip="{Binding Codex.ResetCreditsText}">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,1.5,0,0">
                                             <TextBlock x:Name="CodexSecondaryResetPrefix" Text="↻ " FontSize="5.5" Foreground="{StaticResource ScreenDimBrush}" />
                                             <TextBlock x:Name="CodexSecondaryResetText" Text="{Binding Codex.SecondaryResetText}" FontSize="5.5"
                                                        Foreground="{StaticResource ScreenDimBrush}"
@@ -638,8 +632,7 @@
                             </Grid>
 
                             <!-- Top-Right: ANTIGRAVITY, two quota groups (Gemini / Claude+GPT). -->
-                            <Grid Grid.Row="0" Grid.Column="2" Margin="6,0,0,4"
-                                  ToolTip="{Binding Gemini.HintText}">
+                            <Grid Grid.Row="0" Grid.Column="2" Margin="6,0,0,4">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="*" />
@@ -663,7 +656,7 @@
                                 <ItemsControl Grid.Row="1" ItemsSource="{Binding Gemini.Groups}" Margin="0,2,0,0">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Grid Margin="0,1,0,0" ToolTip="{Binding ToolTip}">
+                                            <Grid Margin="0,1,0,0">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="0.84*" />
                                                     <ColumnDefinition Width="1.08*" />
@@ -718,8 +711,7 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
 
-                                <Grid Grid.Column="0" Margin="0,0,5,0"
-                                      ToolTip="{Binding Claude.HintText}">
+                                <Grid Grid.Column="0" Margin="0,0,5,0">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="*" />
@@ -757,8 +749,7 @@
 
                                 <Border Grid.Column="1" Background="{StaticResource ScreenLineBrush}" Margin="0,1,0,1" />
 
-                                <Grid Grid.Column="2" Margin="5,0,5,0"
-                                      ToolTip="{Binding DeepSeek.HintText}">
+                                <Grid Grid.Column="2" Margin="5,0,5,0">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="*" />
@@ -814,8 +805,7 @@
 
                                 <Border Grid.Column="3" Background="{StaticResource ScreenLineBrush}" Margin="0,1,0,1" />
 
-                                <Grid Grid.Column="4" Margin="5,0,0,0"
-                                      ToolTip="{Binding MiniMax.HintText}">
+                                <Grid Grid.Column="4" Margin="5,0,0,0">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="*" />

@@ -49,11 +49,11 @@ public sealed class CodexQuotaCardViewModel : ObservableObject
 {
     private string _planText = "—";
     private string _statusText = "读取中";
-    private string _primaryLabel = "5 小时";
+    private string _primaryLabel = "5H";
     private string _primaryRemainingText = "—";
     private double _primaryRemaining;
     private string _primaryResetText = "等待同步";
-    private string _secondaryLabel = "7 天";
+    private string _secondaryLabel = "7D";
     private string _secondaryRemainingText = "—";
     private double _secondaryRemaining;
     private string _secondaryResetText = "等待同步";
@@ -189,7 +189,12 @@ public sealed class CodexQuotaCardViewModel : ObservableObject
         var left = 100 - used;
         var tone = used >= 90 ? UiBrushes.Orange : used >= 70 ? UiBrushes.Amber : UiBrushes.Lime;
 
-        label = CodexQuotaService.FormatWindowLabel(window.WindowMinutes);
+        label = window.WindowMinutes switch
+        {
+            300 => "5H",
+            10080 => "7D",
+            _ => CodexQuotaService.FormatWindowLabel(window.WindowMinutes)
+        };
         remainingText = $"{left}%";
         remaining = left;
         resetText = CodexQuotaService.FormatReset(window.ResetsAt, DateTimeOffset.Now);
