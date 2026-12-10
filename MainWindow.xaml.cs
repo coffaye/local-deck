@@ -76,6 +76,40 @@ public partial class MainWindow : Window
         HideTitleBarCheck.IsChecked = _settings.HideTitleBarOnDeactivation;
         ThemeCombo.SelectedIndex = Math.Clamp(_settings.UiTheme, 0, 1);
         ApplyTheme(ThemeCombo.SelectedIndex);
+        PaletteCombo.SelectedIndex = Math.Clamp(_settings.UiPalette, 0, ThemeManager.Count - 1);
+    }
+
+    private void ApplyPalette(int palette)
+    {
+        var index = Math.Clamp(palette, 0, ThemeManager.Count - 1);
+        try
+        {
+            ThemeManager.Apply(index);
+        }
+        catch (Exception)
+        {
+            SettingsStatusText.Foreground = UiBrushes.Orange;
+            SettingsStatusText.Text = "主题切换失败";
+            return;
+        }
+
+        _viewModel.RefreshTheme();
+        RefreshSettingsBrushes();
+    }
+
+    private void PaletteCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_uiReady || PaletteCombo.SelectedIndex < 0) return;
+        ApplyPalette(PaletteCombo.SelectedIndex);
+    }
+
+    private void RefreshSettingsBrushes()
+    {
+        ApiKeyStatusText.Foreground = _settings.DeepSeekConfigured ? UiBrushes.Lime : UiBrushes.Muted;
+        UpdateCodexDetectionText();
+        UpdateClaudeSettingsStatus();
+        UpdateGeminiSettingsStatus();
+        UpdateMiniMaxSettingsStatus();
     }
 
     private void ApplyTheme(int theme)
@@ -322,6 +356,7 @@ public partial class MainWindow : Window
             await Task.Delay(initialDelayMs);
 
             var originalTheme = Math.Clamp(_settings.UiTheme, 0, 1);
+            var originalPalette = Math.Clamp(_settings.UiPalette, 0, ThemeManager.Count - 1);
             ApplyTheme(0);
             await Task.Delay(200);
             await CaptureCurrentAsync(Path.Combine(directory, "01-monitor.png"));
@@ -340,9 +375,43 @@ public partial class MainWindow : Window
             await CaptureCurrentAsync(Path.Combine(directory, "07-monitor-quota-1x.png"), 1.0);
             ApplyTheme(originalTheme);
 
+            // Palette evidence: both layouts plus the settings page under every other theme.
+            for (var palette = 1; palette < ThemeManager.Count; palette++)
+            {
+                ApplyTheme(0);
+                ApplyPalette(palette);
+                await Task.Delay(300);
+                await CaptureCurrentAsync(Path.Combine(directory, $"1{palette}0-palette{palette}-monitor-2x.png"), 2.0);
+                await CaptureCurrentAsync(Path.Combine(directory, $"1{palette}1-palette{palette}-monitor-1x.png"), 1.0);
+
+                ApplyTheme(1);
+                await Task.Delay(300);
+                await CaptureCurrentAsync(Path.Combine(directory, $"1{palette}2-palette{palette}-quota-2x.png"), 2.0);
+                await CaptureCurrentAsync(Path.Combine(directory, $"1{palette}3-palette{palette}-quota-1x.png"), 1.0);
+
+                ShowSettings_Click(this, new RoutedEventArgs());
+                await Task.Delay(300);
+                await CaptureCurrentAsync(Path.Combine(directory, $"1{palette}4-palette{palette}-settings-1x.png"), 1.0);
+                SettingsScroll.ScrollToEnd();
+                await Task.Delay(250);
+                await CaptureCurrentAsync(Path.Combine(directory, $"1{palette}5-palette{palette}-settings-bottom-1x.png"), 1.0);
+                SettingsScroll.ScrollToHome();
+                await Task.Delay(150);
+                ShowMonitor_Click(this, new RoutedEventArgs());
+                await Task.Delay(250);
+            }
+
+            ApplyTheme(originalTheme);
+            ApplyPalette(originalPalette);
+            await Task.Delay(250);
+
             ShowSettings_Click(this, new RoutedEventArgs());
             await Task.Delay(300);
             await CaptureCurrentAsync(Path.Combine(directory, "05-settings-1x.png"), 1.0);
+            SettingsScroll.ScrollToEnd();
+            await Task.Delay(250);
+            await CaptureCurrentAsync(Path.Combine(directory, "08-settings-bottom-1x.png"), 1.0);
+            SettingsScroll.ScrollToHome();
 
             Application.Current.Shutdown(0);
         }
@@ -703,6 +772,7 @@ public partial class MainWindow : Window
         HideTitleBarCheck.IsChecked = _settings.HideTitleBarOnDeactivation;
         WindowSnapCheck.IsChecked = _settings.WindowSnapEnabled;
         ThemeCombo.SelectedIndex = Math.Clamp(_settings.UiTheme, 0, 1);
+        PaletteCombo.SelectedIndex = Math.Clamp(_settings.UiPalette, 0, ThemeManager.Count - 1);
         SettingsStatusText.Text = string.Empty;
     }
 
@@ -1233,6 +1303,8 @@ public partial class MainWindow : Window
         _settings.WindowSnapEnabled = WindowSnapCheck.IsChecked == true;
         _settings.UiTheme = Math.Clamp(ThemeCombo.SelectedIndex, 0, 1);
         ApplyTheme(_settings.UiTheme);
+        _settings.UiPalette = Math.Clamp(PaletteCombo.SelectedIndex, 0, ThemeManager.Count - 1);
+        ApplyPalette(_settings.UiPalette);
         _settings.WindowOpacity = Backdrop.Opacity;
         if (QuotaRefreshCombo.SelectedItem is ComboBoxItem quotaItem &&
             quotaItem.Tag is string tag && int.TryParse(tag, out var minutes))

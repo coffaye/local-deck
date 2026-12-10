@@ -9,8 +9,8 @@
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
         Background="Transparent"
-        Foreground="{StaticResource ScreenTextBrush}"
-        FontFamily="{StaticResource UiFont}"
+        Foreground="{DynamicResource ScreenTextBrush}"
+        FontFamily="{DynamicResource UiFont}"
         TextOptions.TextFormattingMode="Display"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
@@ -25,24 +25,24 @@
 
     <Window.Resources>
         <Style x:Key="CompactHeroStyle" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+            <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
             <Setter Property="FontSize" Value="40" />
-            <Setter Property="Foreground" Value="{StaticResource AccentCyanBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}" />
             <Setter Property="VerticalAlignment" Value="Bottom" />
             <Setter Property="TextOptions.TextRenderingMode" Value="Grayscale" />
         </Style>
 
         <Style x:Key="CompactLabelStyle" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+            <Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
             <Setter Property="FontSize" Value="7.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource ScreenMutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ScreenMutedBrush}" />
         </Style>
 
         <Style x:Key="CompactCaptionStyle" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+            <Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
             <Setter Property="FontSize" Value="6.5" />
-            <Setter Property="Foreground" Value="{StaticResource ScreenMutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ScreenMutedBrush}" />
         </Style>
 
         <!-- Dark vertical scrollbar used by the settings page. -->
@@ -63,14 +63,14 @@
                                     <Thumb MinHeight="18">
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
-                                                <Border x:Name="ThumbBorder" Background="#5A2A8A"
+                                                <Border x:Name="ThumbBorder" Background="{DynamicResource ScrollThumbBrush}"
                                                         CornerRadius="3" Margin="1,0" />
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="#FF007F" />
+                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}" />
                                                     </Trigger>
                                                     <Trigger Property="IsDragging" Value="True">
-                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="#FFEF00" />
+                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="{DynamicResource ScrollThumbDragBrush}" />
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -97,8 +97,8 @@
             <Setter Property="Margin" Value="0,0,3,0" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Foreground" Value="{StaticResource ScreenMutedBrush}" />
-            <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+            <Setter Property="Foreground" Value="{DynamicResource ScreenMutedBrush}" />
+            <Setter Property="FontFamily" Value="{DynamicResource UiFont}" />
             <Setter Property="FontSize" Value="8.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
@@ -108,10 +108,10 @@
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource AccentCyanBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource AccentYellowBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentYellowBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -120,7 +120,7 @@
         </Style>
 
         <Style x:Key="NavTabActiveStyle" TargetType="Button" BasedOn="{StaticResource NavTabStyle}">
-            <Setter Property="Foreground" Value="{StaticResource AccentPinkBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentPinkBrush}" />
             <Setter Property="FontWeight" Value="Bold" />
         </Style>
 
@@ -131,7 +131,7 @@
             <Setter Property="Padding" Value="0" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Foreground" Value="{StaticResource ScreenMutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ScreenMutedBrush}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -141,11 +141,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1A0745" />
-                                <Setter Property="Foreground" Value="{StaticResource AccentCyanBrush}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBackgroundBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource AccentYellowBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentYellowBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -159,7 +159,7 @@
             <Setter Property="Padding" Value="0" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Foreground" Value="{StaticResource ScreenMutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ScreenMutedBrush}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -169,11 +169,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1A0745" />
-                                <Setter Property="Foreground" Value="{StaticResource AccentCyanBrush}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBackgroundBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource AccentYellowBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentYellowBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -190,7 +190,7 @@
         <Style x:Key="SettingsSectionStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="9" />
             <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="{StaticResource ScreenTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ScreenTextBrush}" />
         </Style>
 
         <Style x:Key="MiniTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource DarkTextBoxStyle}">
@@ -233,20 +233,20 @@
                     <ControlTemplate TargetType="CheckBox">
                         <Grid Background="Transparent">
                             <Border x:Name="Track" Width="26" Height="14" CornerRadius="7"
-                                    Background="{StaticResource ScreenTrackBrush}" BorderBrush="{StaticResource FrameLineBrush}" BorderThickness="1" />
-                            <Ellipse x:Name="Thumb" Width="8" Height="8" Fill="{StaticResource ScreenMutedBrush}"
+                                    Background="{DynamicResource ScreenTrackBrush}" BorderBrush="{DynamicResource FrameLineBrush}" BorderThickness="1" />
+                            <Ellipse x:Name="Thumb" Width="8" Height="8" Fill="{DynamicResource ScreenMutedBrush}"
                                      HorizontalAlignment="Left" Margin="3,0,0,0" />
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentCyanBrush}" />
-                                <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource AccentCyanBrush}" />
-                                <Setter TargetName="Thumb" Property="Fill" Value="{StaticResource DeepBlackBrush}" />
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentCyanBrush}" />
+                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentCyanBrush}" />
+                                <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource DeepBlackBrush}" />
                                 <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
                                 <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0" />
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource AccentPinkBrush}" />
+                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentPinkBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -266,14 +266,7 @@
                     <ControlTemplate TargetType="Slider">
                         <Grid Background="Transparent" Margin="0,2">
                             <Border Height="3" VerticalAlignment="Center" Margin="2,0"
-                                    CornerRadius="1.5">
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                        <GradientStop Color="#00F0FF" Offset="0" />
-                                        <GradientStop Color="#FF007F" Offset="1" />
-                                    </LinearGradientBrush>
-                                </Border.Background>
-                            </Border>
+                                    CornerRadius="1.5" Background="{DynamicResource SliderTrackBrush}" />
                             <Track x:Name="PART_Track" Orientation="Horizontal" Margin="2,0">
                                 <Track.DecreaseRepeatButton>
                                     <RepeatButton Command="{x:Static Slider.DecreaseLarge}" Focusable="False">
@@ -297,7 +290,7 @@
                                     <Thumb Width="5" Height="10">
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
-                                                <Border Background="{StaticResource AccentCyanBrush}" CornerRadius="0.5" />
+                                                <Border Background="{DynamicResource AccentCyanBrush}" CornerRadius="0.5" />
                                             </ControlTemplate>
                                         </Thumb.Template>
                                     </Thumb>
@@ -311,7 +304,7 @@
 
         <Style x:Key="TrayMenuItemStyle" TargetType="MenuItem">
             <Setter Property="OverridesDefaultStyle" Value="True" />
-            <Setter Property="Foreground" Value="#F7F4FF" />
+            <Setter Property="Foreground" Value="{DynamicResource TrayMenuForegroundBrush}" />
             <Setter Property="Padding" Value="12,6" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -322,7 +315,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#FF007F" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource TrayMenuHighlightBrush}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.5" />
@@ -334,17 +327,10 @@
         </Style>
     </Window.Resources>
 
-    <Border x:Name="Frame" CornerRadius="8" BorderBrush="{StaticResource FrameLineBrush}" BorderThickness="1"
+    <Border x:Name="Frame" CornerRadius="8" BorderBrush="{DynamicResource FrameLineBrush}" BorderThickness="1"
             Background="Transparent">
         <Grid>
-            <Border x:Name="Backdrop" CornerRadius="7">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                        <GradientStop Color="#12003B" Offset="0" />
-                        <GradientStop Color="#0A0A0F" Offset="1" />
-                    </LinearGradientBrush>
-                </Border.Background>
-            </Border>
+            <Border x:Name="Backdrop" CornerRadius="7" Background="{DynamicResource BackdropBrush}" />
 
             <Grid>
                 <Grid.RowDefinitions>
@@ -364,7 +350,7 @@
                         <Image Source="/assets/LocalDeck-logo.png" Width="20" Height="20"
                                Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
                         <TextBlock Text="桌仪" FontSize="8.5" FontWeight="Bold"
-                                   Foreground="{StaticResource ScreenTextBrush}"
+                                   Foreground="{DynamicResource ScreenTextBrush}"
                                    VerticalAlignment="Center" Margin="4,0,0,0" />
                     </StackPanel>
 
@@ -440,21 +426,21 @@
 
                         <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock x:Name="CpuValueText" Text="{Binding CpuValue}" Style="{StaticResource CompactHeroStyle}" FontSize="36" />
-                            <TextBlock x:Name="CpuPercentUnit" Text="%" FontFamily="{StaticResource NarrowFont}" FontSize="11" FontWeight="Bold"
-                                       Foreground="{StaticResource AccentYellowBrush}" Margin="4,0,0,4" VerticalAlignment="Bottom" />
+                            <TextBlock x:Name="CpuPercentUnit" Text="%" FontFamily="{DynamicResource NarrowFont}" FontSize="11" FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentYellowBrush}" Margin="4,0,0,4" VerticalAlignment="Bottom" />
                         </StackPanel>
                         <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock x:Name="MemoryValueText" Text="{Binding MemoryValue}" Style="{StaticResource CompactHeroStyle}" FontSize="36" />
-                            <TextBlock x:Name="MemoryPercentUnit" Text="%" FontFamily="{StaticResource NarrowFont}" FontSize="11" FontWeight="Bold"
-                                       Foreground="{StaticResource AccentYellowBrush}" Margin="4,0,0,4" VerticalAlignment="Bottom" />
+                            <TextBlock x:Name="MemoryPercentUnit" Text="%" FontFamily="{DynamicResource NarrowFont}" FontSize="11" FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentYellowBrush}" Margin="4,0,0,4" VerticalAlignment="Bottom" />
                         </StackPanel>
 
                         <controls:SegmentedBar x:Name="CpuBar" Grid.Row="2" Grid.Column="0" Height="5" Margin="0,1,0,0"
-                                               Value="{Binding CpuPercent}" Fill="{StaticResource AccentCyanBrush}"
-                                               Track="{StaticResource ScreenTrackBrush}" SegmentCount="28" />
+                                               Value="{Binding CpuPercent}" Fill="{DynamicResource AccentCyanBrush}"
+                                               Track="{DynamicResource ScreenTrackBrush}" SegmentCount="28" />
                         <controls:SegmentedBar x:Name="MemoryBar" Grid.Row="2" Grid.Column="2" Height="5" Margin="0,1,0,0"
-                                               Value="{Binding MemoryPercent}" Fill="{StaticResource AccentPinkBrush}"
-                                               Track="{StaticResource ScreenTrackBrush}" SegmentCount="28" />
+                                               Value="{Binding MemoryPercent}" Fill="{DynamicResource AccentPinkBrush}"
+                                               Track="{DynamicResource ScreenTrackBrush}" SegmentCount="28" />
 
                         <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding MemoryDetail}"
                                    Style="{StaticResource CompactCaptionStyle}" FontSize="7.5"
@@ -462,25 +448,25 @@
                     </Grid>
 
                     <!-- Quiet two-trace history strip. -->
-                    <Border x:Name="ChartPanel" Grid.Row="1" Margin="2,4,2,0" Background="#33000000" CornerRadius="4" Padding="7,5">
+                    <Border x:Name="ChartPanel" Grid.Row="1" Margin="2,4,2,0" Background="{DynamicResource PanelOverlayBrush}" CornerRadius="4" Padding="7,5">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
                             <Grid>
-                                <TextBlock Text="使用率历史" FontSize="7.5" Foreground="{StaticResource ScreenMutedBrush}" />
+                                <TextBlock Text="使用率历史" FontSize="7.5" Foreground="{DynamicResource ScreenMutedBrush}" />
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <Ellipse Width="4" Height="4" Fill="{StaticResource AccentCyanBrush}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                                    <TextBlock Text="CPU" FontSize="6" Foreground="{StaticResource ScreenMutedBrush}" />
-                                    <Ellipse Width="4" Height="4" Fill="{StaticResource AccentYellowBrush}" VerticalAlignment="Center" Margin="9,0,4,0" />
-                                    <TextBlock Text="内存" FontSize="6" Foreground="{StaticResource ScreenMutedBrush}" />
+                                    <Ellipse Width="4" Height="4" Fill="{DynamicResource AccentCyanBrush}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                    <TextBlock Text="CPU" FontSize="6" Foreground="{DynamicResource ScreenMutedBrush}" />
+                                    <Ellipse Width="4" Height="4" Fill="{DynamicResource AccentYellowBrush}" VerticalAlignment="Center" Margin="9,0,4,0" />
+                                    <TextBlock Text="内存" FontSize="6" Foreground="{DynamicResource ScreenMutedBrush}" />
                                 </StackPanel>
                             </Grid>
                             <Grid Grid.Row="1" Margin="0,3,0,0" ClipToBounds="True">
-                                <controls:Sparkline Values="{Binding MemorySpark}" Stroke="{StaticResource AccentYellowBrush}"
+                                <controls:Sparkline Values="{Binding MemorySpark}" Stroke="{DynamicResource AccentYellowBrush}"
                                                     Opacity="0.82" IsHitTestVisible="False" />
-                                <controls:Sparkline Values="{Binding CpuSpark}" Stroke="{StaticResource AccentCyanBrush}"
+                                <controls:Sparkline Values="{Binding CpuSpark}" Stroke="{DynamicResource AccentCyanBrush}"
                                                     IsHitTestVisible="False" />
                             </Grid>
                         </Grid>
@@ -498,63 +484,63 @@
                         <StackPanel Margin="0,0,4,0">
                             <TextBlock Text="温度" Style="{StaticResource CompactCaptionStyle}" FontSize="7" />
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding CpuTemp}" FontFamily="{StaticResource DisplayFont}" FontSize="12"
+                                <TextBlock Text="{Binding CpuTemp}" FontFamily="{DynamicResource DisplayFont}" FontSize="12"
                                            Foreground="{Binding TempBrush}" VerticalAlignment="Bottom" />
-                                <TextBlock Text="°C" FontFamily="{StaticResource NarrowFont}" FontSize="7"
-                                           Foreground="{StaticResource ScreenMutedBrush}" VerticalAlignment="Bottom" Margin="2,0,0,2" />
+                                <TextBlock Text="°C" FontFamily="{DynamicResource NarrowFont}" FontSize="7"
+                                           Foreground="{DynamicResource ScreenMutedBrush}" VerticalAlignment="Bottom" Margin="2,0,0,2" />
                             </StackPanel>
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Margin="0,0,4,0">
                             <TextBlock Text="核显" Style="{StaticResource CompactCaptionStyle}" FontSize="7" />
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding IntegratedGpuUsage}" FontFamily="{StaticResource DisplayFont}"
-                                           FontSize="11" Foreground="{StaticResource AccentCyanBrush}" VerticalAlignment="Bottom" />
-                                <TextBlock Text="%" FontFamily="{StaticResource NarrowFont}" FontSize="7"
-                                           Foreground="{StaticResource AccentYellowBrush}" VerticalAlignment="Bottom" Margin="1,0,2,2" />
-                                <TextBlock Text="/" FontSize="7" Foreground="{StaticResource ScreenDimBrush}"
+                                <TextBlock Text="{Binding IntegratedGpuUsage}" FontFamily="{DynamicResource DisplayFont}"
+                                           FontSize="11" Foreground="{DynamicResource AccentCyanBrush}" VerticalAlignment="Bottom" />
+                                <TextBlock Text="%" FontFamily="{DynamicResource NarrowFont}" FontSize="7"
+                                           Foreground="{DynamicResource AccentYellowBrush}" VerticalAlignment="Bottom" Margin="1,0,2,2" />
+                                <TextBlock Text="/" FontSize="7" Foreground="{DynamicResource ScreenDimBrush}"
                                            VerticalAlignment="Bottom" Margin="0,0,2,2" />
-                                <TextBlock Text="—" FontFamily="{StaticResource UiFont}" FontSize="8"
-                                           Foreground="{StaticResource ScreenDimBrush}" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                                <TextBlock Text="—" FontFamily="{DynamicResource UiFont}" FontSize="8"
+                                           Foreground="{DynamicResource ScreenDimBrush}" VerticalAlignment="Bottom" Margin="0,0,0,2" />
                             </StackPanel>
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Margin="0,0,4,0">
                             <TextBlock Text="独显" Style="{StaticResource CompactCaptionStyle}" FontSize="7" />
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding DiscreteGpuUsage}" FontFamily="{StaticResource DisplayFont}"
-                                           FontSize="11" Foreground="{StaticResource AccentCyanBrush}" VerticalAlignment="Bottom" />
-                                <TextBlock Text="%" FontFamily="{StaticResource NarrowFont}" FontSize="7"
-                                           Foreground="{StaticResource AccentYellowBrush}" VerticalAlignment="Bottom" Margin="1,0,2,2" />
-                                <TextBlock Text="/" FontSize="7" Foreground="{StaticResource ScreenDimBrush}"
+                                <TextBlock Text="{Binding DiscreteGpuUsage}" FontFamily="{DynamicResource DisplayFont}"
+                                           FontSize="11" Foreground="{DynamicResource AccentCyanBrush}" VerticalAlignment="Bottom" />
+                                <TextBlock Text="%" FontFamily="{DynamicResource NarrowFont}" FontSize="7"
+                                           Foreground="{DynamicResource AccentYellowBrush}" VerticalAlignment="Bottom" Margin="1,0,2,2" />
+                                <TextBlock Text="/" FontSize="7" Foreground="{DynamicResource ScreenDimBrush}"
                                            VerticalAlignment="Bottom" Margin="0,0,2,2" />
-                                <TextBlock Text="{Binding DiscreteGpuTemp}" FontFamily="{StaticResource DisplayFont}"
-                                           FontSize="11" Foreground="{StaticResource AccentCyanBrush}" VerticalAlignment="Bottom" />
-                                <TextBlock Text="℃" FontFamily="{StaticResource NarrowFont}" FontSize="8"
-                                           Foreground="{StaticResource ScreenMutedBrush}" VerticalAlignment="Bottom" Margin="1,0,0,2" />
+                                <TextBlock Text="{Binding DiscreteGpuTemp}" FontFamily="{DynamicResource DisplayFont}"
+                                           FontSize="11" Foreground="{DynamicResource AccentCyanBrush}" VerticalAlignment="Bottom" />
+                                <TextBlock Text="℃" FontFamily="{DynamicResource NarrowFont}" FontSize="8"
+                                           Foreground="{DynamicResource ScreenMutedBrush}" VerticalAlignment="Bottom" Margin="1,0,0,2" />
                             </StackPanel>
                         </StackPanel>
 
                         <StackPanel Grid.Column="3" HorizontalAlignment="Right">
                             <TextBlock Text="网络" Style="{StaticResource CompactCaptionStyle}" FontSize="7" HorizontalAlignment="Right" />
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <TextBlock Text="↑" FontSize="7" Foreground="{StaticResource AccentCyanBrush}"
+                                <TextBlock Text="↑" FontSize="7" Foreground="{DynamicResource AccentCyanBrush}"
                                            VerticalAlignment="Center" Margin="0,0,2,0" />
-                                <TextBlock Text="{Binding NetUp}" FontFamily="{StaticResource MonoFont}" FontSize="7"
-                                           Foreground="{StaticResource ScreenMutedBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding NetUp}" FontFamily="{DynamicResource MonoFont}" FontSize="7"
+                                           Foreground="{DynamicResource ScreenMutedBrush}" VerticalAlignment="Center" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,1,0,0">
-                                <TextBlock Text="↓" FontSize="7" Foreground="{StaticResource AccentPinkBrush}"
+                                <TextBlock Text="↓" FontSize="7" Foreground="{DynamicResource AccentPinkBrush}"
                                            VerticalAlignment="Center" Margin="0,0,2,0" />
-                                <TextBlock Text="{Binding NetDown}" FontFamily="{StaticResource MonoFont}" FontSize="7"
-                                           Foreground="{StaticResource ScreenMutedBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding NetDown}" FontFamily="{DynamicResource MonoFont}" FontSize="7"
+                                           Foreground="{DynamicResource ScreenMutedBrush}" VerticalAlignment="Center" />
                             </StackPanel>
                         </StackPanel>
                     </Grid>
 
                     <!-- 2x2 quota grid: CODEX | GEMINI (top), CLAUDE | DEEPSEEK (bottom). -->
-                    <Border x:Name="QuotaPanel" Grid.Row="3" Margin="2,4,2,0" Background="#33000000"
-                            BorderBrush="{StaticResource ScreenLineBrush}" BorderThickness="1" CornerRadius="5"
+                    <Border x:Name="QuotaPanel" Grid.Row="3" Margin="2,4,2,0" Background="{DynamicResource PanelOverlayBrush}"
+                            BorderBrush="{DynamicResource ScreenLineBrush}" BorderThickness="1" CornerRadius="5"
                             Padding="7,5">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -577,8 +563,8 @@
 
                                 <Grid>
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="CODEX" FontFamily="{StaticResource MonoFont}" FontSize="7"
-                                                   FontWeight="Bold" Foreground="{StaticResource ScreenTextBrush}" />
+                                        <TextBlock Text="CODEX" FontFamily="{DynamicResource MonoFont}" FontSize="7"
+                                                   FontWeight="Bold" Foreground="{DynamicResource ScreenTextBrush}" />
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                         <Ellipse Width="4" Height="4" Fill="{Binding Codex.StatusBrush}"
@@ -598,16 +584,16 @@
                                     <StackPanel x:Name="CodexPrimaryStack">
                                         <TextBlock x:Name="CodexPrimaryLabelText" HorizontalAlignment="Center" Text="{Binding Codex.PrimaryLabel}" Style="{StaticResource CompactCaptionStyle}"
                                                    FontSize="6" />
-                                        <TextBlock x:Name="CodexPrimaryValueText" HorizontalAlignment="Center" Text="{Binding Codex.PrimaryRemainingText}" FontFamily="{StaticResource DisplayFont}"
+                                        <TextBlock x:Name="CodexPrimaryValueText" HorizontalAlignment="Center" Text="{Binding Codex.PrimaryRemainingText}" FontFamily="{DynamicResource DisplayFont}"
                                                    FontSize="16" Foreground="{Binding Codex.PrimaryBrush}" />
                                         <controls:SegmentedBar x:Name="CodexPrimaryBar" Height="3" Margin="0,1,0,0"
                                                                Value="{Binding Codex.PrimaryRemaining}"
                                                                Fill="{Binding Codex.PrimaryBrush}"
-                                                               Track="{StaticResource ScreenTrackBrush}" SegmentCount="18" />
+                                                               Track="{DynamicResource ScreenTrackBrush}" SegmentCount="18" />
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,1.5,0,0">
-                                            <TextBlock x:Name="CodexPrimaryResetPrefix" Text="↻ " FontSize="5.5" Foreground="{StaticResource ScreenDimBrush}" />
+                                            <TextBlock x:Name="CodexPrimaryResetPrefix" Text="↻ " FontSize="5.5" Foreground="{DynamicResource ScreenDimBrush}" />
                                             <TextBlock x:Name="CodexPrimaryResetText" Text="{Binding Codex.PrimaryResetText}" FontSize="5.5"
-                                                       Foreground="{StaticResource ScreenDimBrush}"
+                                                       Foreground="{DynamicResource ScreenDimBrush}"
                                                        TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                     </StackPanel>
@@ -615,16 +601,16 @@
                                     <StackPanel x:Name="CodexSecondaryStack" Grid.Column="2">
                                         <TextBlock x:Name="CodexSecondaryLabelText" HorizontalAlignment="Center" Text="{Binding Codex.SecondaryLabel}" Style="{StaticResource CompactCaptionStyle}"
                                                    FontSize="6" />
-                                        <TextBlock x:Name="CodexSecondaryValueText" HorizontalAlignment="Center" Text="{Binding Codex.SecondaryRemainingText}" FontFamily="{StaticResource DisplayFont}"
+                                        <TextBlock x:Name="CodexSecondaryValueText" HorizontalAlignment="Center" Text="{Binding Codex.SecondaryRemainingText}" FontFamily="{DynamicResource DisplayFont}"
                                                    FontSize="16" Foreground="{Binding Codex.SecondaryBrush}" />
                                         <controls:SegmentedBar x:Name="CodexSecondaryBar" Height="3" Margin="0,1,0,0"
                                                                Value="{Binding Codex.SecondaryRemaining}"
                                                                Fill="{Binding Codex.SecondaryBrush}"
-                                                               Track="{StaticResource ScreenTrackBrush}" SegmentCount="18" />
+                                                               Track="{DynamicResource ScreenTrackBrush}" SegmentCount="18" />
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,1.5,0,0">
-                                            <TextBlock x:Name="CodexSecondaryResetPrefix" Text="↻ " FontSize="5.5" Foreground="{StaticResource ScreenDimBrush}" />
+                                            <TextBlock x:Name="CodexSecondaryResetPrefix" Text="↻ " FontSize="5.5" Foreground="{DynamicResource ScreenDimBrush}" />
                                             <TextBlock x:Name="CodexSecondaryResetText" Text="{Binding Codex.SecondaryResetText}" FontSize="5.5"
-                                                       Foreground="{StaticResource ScreenDimBrush}"
+                                                       Foreground="{DynamicResource ScreenDimBrush}"
                                                        TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                     </StackPanel>
@@ -640,10 +626,10 @@
 
                                 <Grid>
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="ANTIGRAVITY" FontFamily="{StaticResource MonoFont}" FontSize="7"
-                                                   FontWeight="Bold" Foreground="{StaticResource ScreenTextBrush}" />
-                                        <TextBlock Text="{Binding Gemini.PlanText}" FontFamily="{StaticResource MonoFont}"
-                                                   FontSize="5.5" Foreground="{StaticResource AccentYellowBrush}" Margin="3,1,0,0" />
+                                        <TextBlock Text="ANTIGRAVITY" FontFamily="{DynamicResource MonoFont}" FontSize="7"
+                                                   FontWeight="Bold" Foreground="{DynamicResource ScreenTextBrush}" />
+                                        <TextBlock Text="{Binding Gemini.PlanText}" FontFamily="{DynamicResource MonoFont}"
+                                                   FontSize="5.5" Foreground="{DynamicResource AccentYellowBrush}" Margin="3,1,0,0" />
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                         <Ellipse Width="4" Height="4" Fill="{Binding Gemini.StatusBrush}"
@@ -663,32 +649,32 @@
                                                     <ColumnDefinition Width="1.08*" />
                                                 </Grid.ColumnDefinitions>
 
-                                                <TextBlock Text="{Binding ShortName}" FontFamily="{StaticResource UiFont}"
+                                                <TextBlock Text="{Binding ShortName}" FontFamily="{DynamicResource UiFont}"
                                                            FontSize="6.2" FontWeight="SemiBold"
-                                                           Foreground="{StaticResource ScreenMutedBrush}"
+                                                           Foreground="{DynamicResource ScreenMutedBrush}"
                                                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
 
                                                 <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
                                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                        <TextBlock Text="5H " FontSize="5" Foreground="{StaticResource ScreenDimBrush}"
+                                                        <TextBlock Text="5H " FontSize="5" Foreground="{DynamicResource ScreenDimBrush}"
                                                                    VerticalAlignment="Bottom" Margin="0,0,1,2" />
-                                                        <TextBlock Text="{Binding FiveHourText}" FontFamily="{StaticResource DisplayFont}"
+                                                        <TextBlock Text="{Binding FiveHourText}" FontFamily="{DynamicResource DisplayFont}"
                                                                    FontSize="13" Foreground="{Binding FiveHourBrush}" />
                                                     </StackPanel>
                                                     <TextBlock Text="{Binding FiveHourResetText}" FontSize="5"
-                                                               Foreground="{StaticResource ScreenDimBrush}"
+                                                               Foreground="{DynamicResource ScreenDimBrush}"
                                                                HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
 
                                                 <StackPanel Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center">
                                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                        <TextBlock Text="7D " FontSize="5" Foreground="{StaticResource ScreenDimBrush}"
+                                                        <TextBlock Text="7D " FontSize="5" Foreground="{DynamicResource ScreenDimBrush}"
                                                                    VerticalAlignment="Bottom" Margin="0,0,1,2" />
-                                                        <TextBlock Text="{Binding WeeklyText}" FontFamily="{StaticResource DisplayFont}"
+                                                        <TextBlock Text="{Binding WeeklyText}" FontFamily="{DynamicResource DisplayFont}"
                                                                    FontSize="13" Foreground="{Binding WeeklyBrush}" />
                                                     </StackPanel>
                                                     <TextBlock Text="{Binding WeeklyResetText}" FontSize="5"
-                                                               Foreground="{StaticResource ScreenDimBrush}"
+                                                               Foreground="{DynamicResource ScreenDimBrush}"
                                                                HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
                                             </Grid>
@@ -698,8 +684,8 @@
                             </Grid>
 
                             <!-- Cross dividers -->
-                            <Border Grid.Row="0" Grid.Column="1" Background="{StaticResource ScreenLineBrush}" Margin="0,1,0,1" />
-                            <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Background="{StaticResource ScreenLineBrush}" Margin="1,0,1,0" />
+                            <Border Grid.Row="0" Grid.Column="1" Background="{DynamicResource ScreenLineBrush}" Margin="0,1,0,1" />
+                            <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Background="{DynamicResource ScreenLineBrush}" Margin="1,0,1,0" />
 
                             <!-- Bottom row: CLAUDE | DEEPSEEK | MINIMAX -->
                             <Grid Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,4,0,0">
@@ -717,8 +703,8 @@
                                         <RowDefinition Height="*" />
                                     </Grid.RowDefinitions>
                                     <Grid>
-                                        <TextBlock Text="CLAUDE" FontFamily="{StaticResource MonoFont}" FontSize="7"
-                                                   FontWeight="Bold" Foreground="{StaticResource ScreenTextBrush}" />
+                                        <TextBlock Text="CLAUDE" FontFamily="{DynamicResource MonoFont}" FontSize="7"
+                                                   FontWeight="Bold" Foreground="{DynamicResource ScreenTextBrush}" />
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                             <Ellipse Width="4" Height="4" Fill="{Binding Claude.StatusBrush}"
                                                      VerticalAlignment="Center" Margin="0,0,3,0" />
@@ -732,22 +718,22 @@
                                             <RowDefinition Height="10" />
                                         </Grid.RowDefinitions>
                                         <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <TextBlock x:Name="ClaudeCurrencyText" Text="{Binding Claude.CurrencySymbol}" FontFamily="{StaticResource NarrowFont}"
-                                                       FontSize="8" FontWeight="Bold" Foreground="{StaticResource ScreenMutedBrush}"
+                                            <TextBlock x:Name="ClaudeCurrencyText" Text="{Binding Claude.CurrencySymbol}" FontFamily="{DynamicResource NarrowFont}"
+                                                       FontSize="8" FontWeight="Bold" Foreground="{DynamicResource ScreenMutedBrush}"
                                                        VerticalAlignment="Bottom" Margin="0,0,2,3" />
                                             <TextBlock x:Name="ClaudeBalanceValueText" Text="{Binding Claude.BalanceText}"
-                                                       FontFamily="{StaticResource DisplayFont}" FontSize="22"
-                                                       Foreground="{StaticResource AccentYellowBrush}"
+                                                       FontFamily="{DynamicResource DisplayFont}" FontSize="22"
+                                                       Foreground="{DynamicResource AccentYellowBrush}"
                                                        TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                         <TextBlock x:Name="ClaudeTodayText" Grid.Row="1" Text="{Binding Claude.TodayText}" FontSize="6.5"
-                                                   Foreground="{StaticResource ScreenMutedBrush}"
+                                                   Foreground="{DynamicResource ScreenMutedBrush}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis" />
                                     </Grid>
                                 </Grid>
 
-                                <Border Grid.Column="1" Background="{StaticResource ScreenLineBrush}" Margin="0,1,0,1" />
+                                <Border Grid.Column="1" Background="{DynamicResource ScreenLineBrush}" Margin="0,1,0,1" />
 
                                 <Grid Grid.Column="2" Margin="5,0,5,0">
                                     <Grid.RowDefinitions>
@@ -755,8 +741,8 @@
                                         <RowDefinition Height="*" />
                                     </Grid.RowDefinitions>
                                     <Grid>
-                                        <TextBlock Text="DEEPSEEK" FontFamily="{StaticResource MonoFont}" FontSize="7"
-                                                   FontWeight="Bold" Foreground="{StaticResource ScreenTextBrush}" />
+                                        <TextBlock Text="DEEPSEEK" FontFamily="{DynamicResource MonoFont}" FontSize="7"
+                                                   FontWeight="Bold" Foreground="{DynamicResource ScreenTextBrush}" />
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                             <Ellipse Width="4" Height="4" Fill="{Binding DeepSeek.StatusBrush}"
                                                      VerticalAlignment="Center" Margin="0,0,3,0" />
@@ -780,15 +766,15 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </StackPanel.Style>
-                                            <TextBlock x:Name="DeepSeekCurrencyText" Text="{Binding DeepSeek.CurrencySymbol}" FontFamily="{StaticResource NarrowFont}"
-                                                       FontSize="8" FontWeight="Bold" Foreground="{StaticResource ScreenMutedBrush}"
+                                            <TextBlock x:Name="DeepSeekCurrencyText" Text="{Binding DeepSeek.CurrencySymbol}" FontFamily="{DynamicResource NarrowFont}"
+                                                       FontSize="8" FontWeight="Bold" Foreground="{DynamicResource ScreenMutedBrush}"
                                                        VerticalAlignment="Bottom" Margin="0,0,2,3" />
-                                            <TextBlock x:Name="DeepSeekBalanceValueText" Text="{Binding DeepSeek.BalanceText}" FontFamily="{StaticResource DisplayFont}"
-                                                       FontSize="22" Foreground="{StaticResource AccentYellowBrush}"
+                                            <TextBlock x:Name="DeepSeekBalanceValueText" Text="{Binding DeepSeek.BalanceText}" FontFamily="{DynamicResource DisplayFont}"
+                                                       FontSize="22" Foreground="{DynamicResource AccentYellowBrush}"
                                                        TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
-                                        <TextBlock Grid.Row="0" Text="—" FontFamily="{StaticResource MonoFont}" FontSize="15" HorizontalAlignment="Center"
-                                                   Foreground="{StaticResource ScreenDimBrush}" VerticalAlignment="Center">
+                                        <TextBlock Grid.Row="0" Text="—" FontFamily="{DynamicResource MonoFont}" FontSize="15" HorizontalAlignment="Center"
+                                                   Foreground="{DynamicResource ScreenDimBrush}" VerticalAlignment="Center">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="Visibility" Value="Collapsed" />
@@ -803,7 +789,7 @@
                                     </Grid>
                                 </Grid>
 
-                                <Border Grid.Column="3" Background="{StaticResource ScreenLineBrush}" Margin="0,1,0,1" />
+                                <Border Grid.Column="3" Background="{DynamicResource ScreenLineBrush}" Margin="0,1,0,1" />
 
                                 <Grid Grid.Column="4" Margin="5,0,0,0">
                                     <Grid.RowDefinitions>
@@ -811,8 +797,8 @@
                                         <RowDefinition Height="*" />
                                     </Grid.RowDefinitions>
                                     <Grid>
-                                        <TextBlock Text="MINIMAX" FontFamily="{StaticResource MonoFont}" FontSize="7"
-                                                   FontWeight="Bold" Foreground="{StaticResource ScreenTextBrush}" />
+                                        <TextBlock Text="MINIMAX" FontFamily="{DynamicResource MonoFont}" FontSize="7"
+                                                   FontWeight="Bold" Foreground="{DynamicResource ScreenTextBrush}" />
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                             <Ellipse Width="4" Height="4" Fill="{Binding MiniMax.StatusBrush}"
                                                      VerticalAlignment="Center" Margin="0,0,3,0" />
@@ -827,23 +813,23 @@
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <TextBlock Text="5H" FontSize="5" Foreground="{StaticResource ScreenDimBrush}"
+                                            <TextBlock Text="5H" FontSize="5" Foreground="{DynamicResource ScreenDimBrush}"
                                                        HorizontalAlignment="Center" />
-                                            <TextBlock Text="{Binding MiniMax.FiveHourText}" FontFamily="{StaticResource DisplayFont}"
+                                            <TextBlock Text="{Binding MiniMax.FiveHourText}" FontFamily="{DynamicResource DisplayFont}"
                                                        FontSize="13" Foreground="{Binding MiniMax.FiveHourBrush}"
                                                        HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="{Binding MiniMax.FiveHourResetText}" FontSize="5"
-                                                       Foreground="{StaticResource ScreenDimBrush}"
+                                                       Foreground="{DynamicResource ScreenDimBrush}"
                                                        HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <TextBlock Text="7D" FontSize="5" Foreground="{StaticResource ScreenDimBrush}"
+                                            <TextBlock Text="7D" FontSize="5" Foreground="{DynamicResource ScreenDimBrush}"
                                                        HorizontalAlignment="Center" />
-                                            <TextBlock Text="{Binding MiniMax.WeeklyText}" FontFamily="{StaticResource DisplayFont}"
+                                            <TextBlock Text="{Binding MiniMax.WeeklyText}" FontFamily="{DynamicResource DisplayFont}"
                                                        FontSize="13" Foreground="{Binding MiniMax.WeeklyBrush}"
                                                        HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="{Binding MiniMax.WeeklyResetText}" FontSize="5"
-                                                       Foreground="{StaticResource ScreenDimBrush}"
+                                                       Foreground="{DynamicResource ScreenDimBrush}"
                                                        HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                     </Grid>
@@ -860,13 +846,13 @@
                         <RowDefinition Height="*" />
                         <RowDefinition Height="34" />
                     </Grid.RowDefinitions>
-                    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto"
+                    <ScrollViewer x:Name="SettingsScroll" Grid.Row="0" VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
                         <ScrollViewer.Resources>
                             <Style TargetType="ScrollBar" BasedOn="{StaticResource DarkScrollBarStyle}" />
                         </ScrollViewer.Resources>
                         <StackPanel>
-                    <Border Background="#30000000" BorderBrush="{StaticResource ScreenLineBrush}"
+                    <Border Background="{DynamicResource SettingsCardOverlayBrush}" BorderBrush="{DynamicResource ScreenLineBrush}"
                             BorderThickness="1" CornerRadius="5" Padding="8,5">
                         <StackPanel>
                             <TextBlock Text="数据源" Style="{StaticResource SettingsSectionStyle}" />
@@ -904,7 +890,7 @@
                                         Width="36" Click="ClearApiKey_Click" />
                             </Grid>
                             <TextBlock x:Name="ApiKeyStatusText" Text="尚未配置" Style="{StaticResource CompactCaptionStyle}"
-                                       FontSize="7" Foreground="{StaticResource ScreenMutedBrush}" Margin="0,3,0,0" />
+                                       FontSize="7" Foreground="{DynamicResource ScreenMutedBrush}" Margin="0,3,0,0" />
 
                             <TextBlock Text="Claude 查询地址" Style="{StaticResource MiniFieldLabelStyle}" Margin="0,5,0,2" />
                             <Grid Height="26">
@@ -935,7 +921,7 @@
                                         Width="36" Click="ClearClaudeKey_Click" />
                             </Grid>
                             <TextBlock x:Name="ClaudeStatusText" Text="" Style="{StaticResource CompactCaptionStyle}"
-                                       FontSize="6.5" Foreground="{StaticResource ScreenMutedBrush}" Margin="0,2,0,0"
+                                       FontSize="6.5" Foreground="{DynamicResource ScreenMutedBrush}" Margin="0,2,0,0"
                                        TextTrimming="CharacterEllipsis" />
 
                             <TextBlock Text="Antigravity (agy) 路径" Style="{StaticResource MiniFieldLabelStyle}" Margin="0,5,0,2" />
@@ -959,7 +945,7 @@
                                         Width="36" Click="TestGemini_Click" />
                             </Grid>
                             <TextBlock x:Name="GeminiStatusText" Text="" Style="{StaticResource CompactCaptionStyle}"
-                                       FontSize="6.5" Foreground="{StaticResource ScreenMutedBrush}" Margin="0,2,0,0"
+                                       FontSize="6.5" Foreground="{DynamicResource ScreenMutedBrush}" Margin="0,2,0,0"
                                        TextTrimming="CharacterEllipsis" />
 
                             <TextBlock Text="MiniMax Key（M Plan）" Style="{StaticResource MiniFieldLabelStyle}" Margin="0,5,0,2" />
@@ -984,12 +970,12 @@
                                          ToolTip="默认使用 MiniMax 中国站 /v1/token_plan/remains；国际站可改" />
                             </Grid>
                             <TextBlock x:Name="MiniMaxStatusText" Text="尚未配置" Style="{StaticResource CompactCaptionStyle}"
-                                       FontSize="6.5" Foreground="{StaticResource ScreenMutedBrush}" Margin="0,2,0,0"
+                                       FontSize="6.5" Foreground="{DynamicResource ScreenMutedBrush}" Margin="0,2,0,0"
                                        TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </Border>
 
-                    <Border Background="#30000000" BorderBrush="{StaticResource ScreenLineBrush}"
+                    <Border Background="{DynamicResource SettingsCardOverlayBrush}" BorderBrush="{DynamicResource ScreenLineBrush}"
                             BorderThickness="1" CornerRadius="5" Padding="8,5" Margin="0,4,0,0">
                         <StackPanel>
                             <TextBlock Text="刷新" Style="{StaticResource SettingsSectionStyle}" />
@@ -1027,18 +1013,27 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Background="#30000000" BorderBrush="{StaticResource ScreenLineBrush}"
+                    <Border Background="{DynamicResource SettingsCardOverlayBrush}" BorderBrush="{DynamicResource ScreenLineBrush}"
                             BorderThickness="1" CornerRadius="5" Padding="8,5" Margin="0,4,0,0">
                         <StackPanel>
                             <Grid Height="20">
                                 <TextBlock Text="窗口" Style="{StaticResource SettingsSectionStyle}" VerticalAlignment="Center" />
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                    <TextBlock Text="主题" FontSize="7.5" Foreground="{StaticResource ScreenMutedBrush}"
+                                                                        <TextBlock Text="样式" FontSize="7.5" Foreground="{DynamicResource ScreenMutedBrush}"
                                                VerticalAlignment="Center" Margin="0,0,4,0" />
-                                    <ComboBox x:Name="ThemeCombo" Width="88" Height="20" FontSize="7.5"
+                                    <ComboBox x:Name="ThemeCombo" Width="72" Height="20" FontSize="7.5"
                                               Style="{StaticResource MiniComboBoxStyle}">
                                         <ComboBoxItem Content="性能优先" Tag="0" />
                                         <ComboBoxItem Content="额度优先" Tag="1" />
+                                    </ComboBox>
+                                    <TextBlock Text="主题" FontSize="7.5" Foreground="{DynamicResource ScreenMutedBrush}"
+                                               VerticalAlignment="Center" Margin="8,0,4,0" />
+                                    <ComboBox x:Name="PaletteCombo" Width="72" Height="20" FontSize="7.5"
+                                              Style="{StaticResource MiniComboBoxStyle}"
+                                              SelectionChanged="PaletteCombo_SelectionChanged">
+                                        <ComboBoxItem Content="赛博朋克" Tag="0" />
+                                        <ComboBoxItem Content="极简浅色" Tag="1" />
+                                        <ComboBoxItem Content="琥珀终端" Tag="2" />
                                     </ComboBox>
                                 </StackPanel>
                             </Grid>
@@ -1049,19 +1044,19 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock Text="窗口置顶" FontSize="8" Foreground="{StaticResource ScreenTextBrush}"
+                                    <TextBlock Text="窗口置顶" FontSize="8" Foreground="{DynamicResource ScreenTextBrush}"
                                                VerticalAlignment="Center" />
                                     <CheckBox x:Name="AlwaysOnTopCheck" Style="{StaticResource MiniToggleStyle}"
                                               Margin="6,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock Text="开机启动" FontSize="8" Foreground="{StaticResource ScreenTextBrush}"
+                                    <TextBlock Text="开机启动" FontSize="8" Foreground="{DynamicResource ScreenTextBrush}"
                                                VerticalAlignment="Center" />
                                     <CheckBox x:Name="StartWithWindowsCheck" Style="{StaticResource MiniToggleStyle}"
                                               Margin="6,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock Text="标题栏隐藏" FontSize="8" Foreground="{StaticResource ScreenTextBrush}"
+                                    <TextBlock Text="标题栏隐藏" FontSize="8" Foreground="{DynamicResource ScreenTextBrush}"
                                                VerticalAlignment="Center"
                                                ToolTip="勾选后，窗口失去焦点时隐藏顶部标题栏；页面位置保持不变" />
                                     <CheckBox x:Name="HideTitleBarCheck" Style="{StaticResource MiniToggleStyle}"
@@ -1070,7 +1065,7 @@
                                 </StackPanel>
                             </Grid>
                             <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
-                                <TextBlock Text="窗口吸附" FontSize="8" Foreground="{StaticResource ScreenTextBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="窗口吸附" FontSize="8" Foreground="{DynamicResource ScreenTextBrush}" VerticalAlignment="Center" />
                                 <CheckBox x:Name="WindowSnapCheck" Style="{StaticResource MiniToggleStyle}" Margin="6,0,0,0" VerticalAlignment="Center" />
                             </StackPanel>
                         </StackPanel>
@@ -1082,7 +1077,7 @@
                         <Button x:Name="SaveSettingsButton" Content="保存并应用" Style="{StaticResource MiniPrimaryButtonStyle}"
                                 HorizontalAlignment="Left" Click="SaveSettings_Click" />
                         <TextBlock x:Name="SettingsStatusText" Text="" Style="{StaticResource CompactCaptionStyle}"
-                                   FontSize="7" Foreground="{StaticResource AccentCyanBrush}"
+                                   FontSize="7" Foreground="{DynamicResource AccentCyanBrush}"
                                    VerticalAlignment="Center" Margin="80,0,0,0" TextTrimming="CharacterEllipsis" />
                     </Grid>
                 </Grid>

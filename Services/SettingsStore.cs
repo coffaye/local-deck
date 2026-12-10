@@ -114,6 +114,7 @@ public sealed class AppSettings
     public int SampleSeconds { get; set; } = 2;
     public int QuotaRefreshMinutes { get; set; } = 5;
     public int UiTheme { get; set; }
+    public int UiPalette { get; set; }
     public double WindowOpacity { get; set; } = 1.0;
     public bool AlwaysOnTop { get; set; }
     public bool StartWithWindows { get; set; }
@@ -204,6 +205,7 @@ public static class SettingsStore
         settings.SampleSeconds = Math.Clamp(settings.SampleSeconds, 1, 60);
         settings.QuotaRefreshMinutes = Math.Clamp(settings.QuotaRefreshMinutes, 1, 60);
         settings.UiTheme = Math.Clamp(settings.UiTheme, 0, 1);
+        settings.UiPalette = Math.Clamp(settings.UiPalette, 0, 2);
         settings.WindowOpacity = Math.Clamp(settings.WindowOpacity, 0.35, 1.0);
         return settings;
     }

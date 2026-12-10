@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
+using LocalDeck.Services;
 
 namespace LocalDeck;
 
@@ -27,6 +28,16 @@ public partial class App : Application
         }
 
         DemoMode = e.Args.Any(a => string.Equals(a, "--demo", StringComparison.OrdinalIgnoreCase));
+
+        // Palette resources must exist before any window XAML is parsed.
+        try
+        {
+            ThemeManager.Apply(SettingsStore.Load().UiPalette);
+        }
+        catch
+        {
+            // A missing palette dictionary surfaces as a normal startup error below.
+        }
         RefreshTaskbarIdentity();
 
         var captureIndex = Array.FindIndex(e.Args,

@@ -1,0 +1,88 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Amber terminal: monochrome amber on near-black with monospace readouts. -->
+    <SolidColorBrush x:Key="FrameBrush" Color="#0A0A0C" />
+    <SolidColorBrush x:Key="FrameHighlightBrush" Color="#14100A" />
+    <SolidColorBrush x:Key="FrameLineBrush" Color="#3A2A10" />
+    <SolidColorBrush x:Key="InkBrush" Color="#0B0B0D" />
+    <SolidColorBrush x:Key="ScreenBrush" Color="#0B0B0D" />
+    <SolidColorBrush x:Key="ScreenPanelBrush" Color="#14100A" />
+    <SolidColorBrush x:Key="ScreenPanelRaisedBrush" Color="#1A140A" />
+    <SolidColorBrush x:Key="ScreenLineBrush" Color="#2E2210" />
+    <SolidColorBrush x:Key="ScreenTextBrush" Color="#FFE9C4" />
+    <SolidColorBrush x:Key="ScreenMutedBrush" Color="#C79A4B" />
+    <SolidColorBrush x:Key="ScreenDimBrush" Color="#7A5A2A" />
+    <SolidColorBrush x:Key="ScreenTrackBrush" Color="#241A0A" />
+    <SolidColorBrush x:Key="LimeBrush" Color="#FFB000" />
+    <SolidColorBrush x:Key="LimeSoftBrush" Color="#FF6A2B" />
+    <SolidColorBrush x:Key="OrangeBrush" Color="#FF4D2E" />
+    <SolidColorBrush x:Key="AmberBrush" Color="#FF8A00" />
+    <SolidColorBrush x:Key="FieldBrush" Color="#14100A" />
+    <SolidColorBrush x:Key="AccentPinkBrush" Color="#FF6A2B" />
+    <SolidColorBrush x:Key="AccentCyanBrush" Color="#FFB000" />
+    <SolidColorBrush x:Key="AccentYellowBrush" Color="#FFD27A" />
+    <SolidColorBrush x:Key="DeepBlackBrush" Color="#0B0B0D" />
+    <SolidColorBrush x:Key="HoverBackgroundBrush" Color="#1C1508" />
+    <SolidColorBrush x:Key="PressedBackgroundBrush" Color="#241A0A" />
+    <SolidColorBrush x:Key="NavActiveHoverBrush" Color="#FF8A3C" />
+    <SolidColorBrush x:Key="NavActivePressedBrush" Color="#D95A1F" />
+    <SolidColorBrush x:Key="PrimaryActionPressedBrush" Color="#D95A1F" />
+    <SolidColorBrush x:Key="PrimaryActionHoverBrush" Color="#FF8A3C" />
+    <SolidColorBrush x:Key="PrimaryActionDisabledBrush" Color="#2A1F0E" />
+    <SolidColorBrush x:Key="PrimaryActionDisabledForegroundBrush" Color="#7A5A2A" />
+    <SolidColorBrush x:Key="GhostHoverBackgroundBrush" Color="#1A1408" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="#4A3410" />
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#4A3410" />
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#FFB000" />
+    <SolidColorBrush x:Key="ScrollThumbDragBrush" Color="#FFD27A" />
+    <SolidColorBrush x:Key="PanelOverlayBrush" Color="#0BFFB000" />
+    <SolidColorBrush x:Key="SettingsCardOverlayBrush" Color="#0CFFB000" />
+    <SolidColorBrush x:Key="TrayMenuForegroundBrush" Color="#FFE9C4" />
+    <SolidColorBrush x:Key="TrayMenuHighlightBrush" Color="#FF6A2B" />
+
+    <LinearGradientBrush x:Key="NeonEdgeBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFB000" Offset="0" />
+        <GradientStop Color="#FF6A2B" Offset="0.55" />
+        <GradientStop Color="#FFD27A" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="NeonLineBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#FFB000" Offset="0" />
+        <GradientStop Color="#FF6A2B" Offset="0.68" />
+        <GradientStop Color="#FFD27A" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SliderTrackBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#FFB000" Offset="0" />
+        <GradientStop Color="#FF6A2B" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BackdropBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#14100A" Offset="0" />
+        <GradientStop Color="#0B0B0D" Offset="1" />
+    </LinearGradientBrush>
+
+    <DrawingBrush x:Key="PanelGridBrush" TileMode="Tile" Viewport="0,0,18,18" ViewportUnits="Absolute">
+        <DrawingBrush.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#14100A">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,18,18" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#2EFFB000">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="1,1" RadiusX="0.7" RadiusY="0.7" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#1CFF6A2B">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="10,10" RadiusX="0.6" RadiusY="0.6" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+
+    <FontFamily x:Key="DisplayFont">Cascadia Mono</FontFamily>
+    <FontFamily x:Key="UiFont">Microsoft YaHei UI</FontFamily>
+    <FontFamily x:Key="MonoFont">Consolas, Cascadia Mono</FontFamily>
+    <FontFamily x:Key="NarrowFont">Bahnschrift SemiCondensed, Arial Narrow</FontFamily>
+</ResourceDictionary>

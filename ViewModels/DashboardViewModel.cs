@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Windows;
 using System.Windows.Media;
 using LocalDeck.Services;
 
@@ -23,19 +24,50 @@ public abstract class ObservableObject : INotifyPropertyChanged
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
+
+    /// <summary>
+    /// Last state transition, replayed so a palette switch re-resolves every brush.
+    /// </summary>
+    protected Action? ThemeReplay { get; set; }
+
+    public void ReplayTheme() => ThemeReplay?.Invoke();
 }
 
 public static class UiBrushes
 {
-    public static Brush Lime { get; } = Frozen("#00F0FF");
-    public static Brush LimeSoft { get; } = Frozen("#FF007F");
-    public static Brush Orange { get; } = Frozen("#FF007F");
-    public static Brush Amber { get; } = Frozen("#FFEF00");
-    public static Brush Paper { get; } = Frozen("#F7F4FF");
-    public static Brush Muted { get; } = Frozen("#A79FCC");
-    public static Brush MutedDark { get; } = Frozen("#6C628F");
-    public static Brush Dark { get; } = Frozen("#0A0A0F");
-    public static Brush Line { get; } = Frozen("#2B0B52");
+    public static Brush Lime => Resolve("LimeBrush", "#00F0FF");
+    public static Brush LimeSoft => Resolve("LimeSoftBrush", "#FF007F");
+    public static Brush Orange => Resolve("OrangeBrush", "#FF007F");
+    public static Brush Amber => Resolve("AmberBrush", "#FFEF00");
+    public static Brush Paper => Resolve("ScreenTextBrush", "#F7F4FF");
+    public static Brush Muted => Resolve("ScreenMutedBrush", "#A79FCC");
+    public static Brush MutedDark => Resolve("ScreenDimBrush", "#6C628F");
+    public static Brush Dark => Resolve("DeepBlackBrush", "#0A0A0F");
+    public static Brush Line => Resolve("ScreenLineBrush", "#2B0B52");
+
+    private static readonly Dictionary<string, Brush> Fallbacks = new();
+
+    // Theme brushes live in the merged palette dictionary, so a palette switch is
+    // picked up by the next read. The fallback only covers design-time and
+    // self-test runs where no application resources exist yet.
+    private static Brush Resolve(string key, string fallbackHex)
+    {
+        if (Application.Current is { } app && app.TryFindResource(key) is Brush themed)
+        {
+            return themed;
+        }
+
+        lock (Fallbacks)
+        {
+            if (!Fallbacks.TryGetValue(key, out var brush))
+            {
+                brush = Frozen(fallbackHex);
+                Fallbacks[key] = brush;
+            }
+
+            return brush;
+        }
+    }
 
     private static Brush Frozen(string hex)
     {
@@ -93,12 +125,14 @@ public sealed class CodexQuotaCardViewModel : ObservableObject
 
     public void BeginLoading()
     {
+        ThemeReplay = BeginLoading;
         IsLoading = true;
         HintText = HasData ? "正在刷新额度" : "正在读取 Codex 额度";
     }
 
     public void Apply(CodexQuotaResult result)
     {
+        ThemeReplay = () => Apply(result);
         HasData = true;
         IsUnavailable = false;
         IsLoading = false;
@@ -209,6 +243,7 @@ public sealed class CodexQuotaCardViewModel : ObservableObject
 
     public void Fail(string message)
     {
+        ThemeReplay = () => Fail(message);
         IsLoading = false;
         IsUnavailable = true;
         HasData = false;
@@ -256,6 +291,7 @@ public sealed class DeepSeekBalanceCardViewModel : ObservableObject
 
     public void BeginLoading(bool hasKey)
     {
+        ThemeReplay = () => BeginLoading(hasKey);
         HasKey = hasKey;
         IsLoading = true;
         IsUnavailable = false;
@@ -278,6 +314,7 @@ public sealed class DeepSeekBalanceCardViewModel : ObservableObject
 
     public void Apply(DeepSeekBalanceResult result)
     {
+        ThemeReplay = () => Apply(result);
         HasKey = true;
         HasData = true;
         IsUnavailable = false;
@@ -301,6 +338,7 @@ public sealed class DeepSeekBalanceCardViewModel : ObservableObject
 
     public void NotConfigured()
     {
+        ThemeReplay = NotConfigured;
         HasKey = false;
         HasData = false;
         IsUnavailable = false;
@@ -315,6 +353,7 @@ public sealed class DeepSeekBalanceCardViewModel : ObservableObject
 
     public void Fail(string message, bool hasKey = true)
     {
+        ThemeReplay = () => Fail(message, hasKey);
         HasKey = hasKey;
         IsLoading = false;
         IsUnavailable = true;
@@ -363,6 +402,7 @@ public sealed class ClaudeBalanceCardViewModel : ObservableObject
 
     public void BeginLoading(bool configured)
     {
+        ThemeReplay = () => BeginLoading(configured);
         IsConfigured = configured;
         IsLoading = true;
         IsUnavailable = false;
@@ -380,6 +420,7 @@ public sealed class ClaudeBalanceCardViewModel : ObservableObject
 
     public void Apply(ClaudeUsageResult result)
     {
+        ThemeReplay = () => Apply(result);
         HasData = true;
         IsConfigured = true;
         IsLoading = false;
@@ -409,6 +450,7 @@ public sealed class ClaudeBalanceCardViewModel : ObservableObject
 
     public void NotConfigured(string message = "未找到 Claude CLI 配置")
     {
+        ThemeReplay = () => NotConfigured(message);
         HasData = false;
         IsConfigured = false;
         IsLoading = false;
@@ -424,6 +466,7 @@ public sealed class ClaudeBalanceCardViewModel : ObservableObject
 
     public void Fail(string message, bool configured = true)
     {
+        ThemeReplay = () => Fail(message, configured);
         IsConfigured = configured;
         IsLoading = false;
         IsUnavailable = true;
@@ -557,6 +600,7 @@ public sealed class GeminiQuotaCardViewModel : ObservableObject
 
     public void BeginLoading(bool configured)
     {
+        ThemeReplay = () => BeginLoading(configured);
         IsConfigured = configured;
         IsLoading = true;
         IsUnavailable = false;
@@ -575,6 +619,7 @@ public sealed class GeminiQuotaCardViewModel : ObservableObject
 
     public void Apply(GeminiQuotaResult result)
     {
+        ThemeReplay = () => Apply(result);
         HasData = true;
         IsConfigured = true;
         IsUnavailable = false;
@@ -678,6 +723,7 @@ public sealed class GeminiQuotaCardViewModel : ObservableObject
 
     public void NotConfigured(string message = "未检测到 agy CLI，可在设置中指定路径")
     {
+        ThemeReplay = () => NotConfigured(message);
         HasData = false;
         IsConfigured = false;
         IsLoading = false;
@@ -702,6 +748,7 @@ public sealed class GeminiQuotaCardViewModel : ObservableObject
 
     public void Fail(string message, bool configured = true)
     {
+        ThemeReplay = () => Fail(message, configured);
         IsConfigured = configured;
         IsLoading = false;
         IsUnavailable = true;
@@ -766,6 +813,7 @@ public sealed class MiniMaxQuotaCardViewModel : ObservableObject
 
     public void BeginLoading(bool configured)
     {
+        ThemeReplay = () => BeginLoading(configured);
         IsConfigured = configured;
         IsLoading = true;
         IsUnavailable = false;
@@ -784,6 +832,7 @@ public sealed class MiniMaxQuotaCardViewModel : ObservableObject
 
     public void Apply(MiniMaxQuotaResult result)
     {
+        ThemeReplay = () => Apply(result);
         HasData = true;
         IsConfigured = true;
         IsLoading = false;
@@ -842,6 +891,7 @@ public sealed class MiniMaxQuotaCardViewModel : ObservableObject
 
     public void NotConfigured()
     {
+        ThemeReplay = NotConfigured;
         HasData = false;
         IsConfigured = false;
         IsLoading = false;
@@ -859,6 +909,7 @@ public sealed class MiniMaxQuotaCardViewModel : ObservableObject
 
     public void Fail(string message, bool configured = true)
     {
+        ThemeReplay = () => Fail(message, configured);
         IsConfigured = configured;
         IsLoading = false;
         IsUnavailable = true;
@@ -917,6 +968,7 @@ public sealed class DashboardViewModel : ObservableObject
     private IReadOnlyList<double> _cpuSpark = new double[HistorySize];
     private IReadOnlyList<double> _memorySpark = new double[HistorySize];
     private Brush _tempBrush = UiBrushes.Lime;
+    private double? _lastCpuTemp;
 
     public CodexQuotaCardViewModel Codex { get; } = new();
     public GeminiQuotaCardViewModel Gemini { get; } = new();
@@ -964,7 +1016,8 @@ public sealed class DashboardViewModel : ObservableObject
         CpuTemp = snapshot.CpuTemperatureC is null
             ? "—"
             : snapshot.CpuTemperatureC.Value.ToString("0.0", CultureInfo.InvariantCulture);
-        TempBrush = snapshot.CpuTemperatureC is > 90 ? UiBrushes.Orange : UiBrushes.Lime;
+        _lastCpuTemp = snapshot.CpuTemperatureC;
+        TempBrush = _lastCpuTemp is > 90 ? UiBrushes.Orange : UiBrushes.Lime;
 
         IntegratedGpuName = snapshot.IntegratedGpu.Available
             ? snapshot.IntegratedGpu.Name
@@ -1008,6 +1061,20 @@ public sealed class DashboardViewModel : ObservableObject
         {
             history.RemoveAt(0);
         }
+    }
+
+    /// <summary>
+    /// Re-resolves every brush after a palette switch. Hardware history is not
+    /// replayed; only the colours are refreshed.
+    /// </summary>
+    public void RefreshTheme()
+    {
+        TempBrush = _lastCpuTemp is > 90 ? UiBrushes.Orange : UiBrushes.Lime;
+        Codex.ReplayTheme();
+        Gemini.ReplayTheme();
+        Claude.ReplayTheme();
+        DeepSeek.ReplayTheme();
+        MiniMax.ReplayTheme();
     }
 
     public void SetInterval(int seconds)
