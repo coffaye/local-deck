@@ -1,146 +1,50 @@
-<#
-.SYNOPSIS
-Builds a small framework-dependent single-file LocalDeck.exe plus a self-contained portable folder.
-
-.EXAMPLE
-pwsh .\build.ps1
-#>
-param(
+﻿param(
     [string]$Output = (Join-Path $PSScriptRoot "dist")
 )
 
 $ErrorActionPreference = "Stop"
-$project = Join-Path $PSScriptRoot "LocalDeck.csproj"
+$cargoBin = Join-Path $env:USERPROFILE ".cargo\bin"
+$mingwPkg = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Filter "BrechtSanders.WinLibs*" -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($mingwPkg) {
+    $mingwBin = Join-Path $mingwPkg.FullName "mingw64\bin"
+    if (Test-Path $mingwBin) { $env:PATH = "$mingwBin;$env:PATH" }
+}
+if (Test-Path $cargoBin) { $env:PATH = "$cargoBin;$env:PATH" }
+
 $resolved = [System.IO.Path]::GetFullPath($Output)
-$projectRoot = [System.IO.Path]::GetFullPath($PSScriptRoot)
-if (-not $resolved.StartsWith($projectRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
-    throw "Output must stay inside the project directory."
-}
-
-# Preserve user settings across rebuilds. The AppData probe can fail in
-# portable/sandboxed environments, in which case the app stores settings in
-# dist\LocalDeck-data. Never let a rebuild delete the DPAPI-protected key.
 $primaryData = Join-Path $resolved "LocalDeck-data"
-$portableData = Join-Path $resolved "LocalDeck-portable\LocalDeck-data"
-$dataBackupRoot = Join-Path ([System.IO.Path]::GetTempPath()) (
-    "LocalDeck-build-data-" + [Guid]::NewGuid().ToString("N"))
-$primaryBackup = Join-Path $dataBackupRoot "primary"
-$portableBackup = Join-Path $dataBackupRoot "portable"
-$hadPrimaryData = Test-Path $primaryData
-$hadPortableData = Test-Path $portableData
-if ($hadPrimaryData -or $hadPortableData) {
-    New-Item -ItemType Directory -Force $dataBackupRoot | Out-Null
-}
-if ($hadPrimaryData) {
-    New-Item -ItemType Directory -Force $primaryBackup | Out-Null
-    Get-ChildItem -LiteralPath $primaryData -Force | Copy-Item -Destination $primaryBackup -Recurse -Force
-}
-if ($hadPortableData) {
-    New-Item -ItemType Directory -Force $portableBackup | Out-Null
-    Get-ChildItem -LiteralPath $portableData -Force | Copy-Item -Destination $portableBackup -Recurse -Force
+$backup = $null
+if (Test-Path $primaryData) {
+    $backup = Join-Path ([System.IO.Path]::GetTempPath()) ("LocalDeck-rs-data-" + [Guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Force $backup | Out-Null
+    Get-ChildItem -LiteralPath $primaryData -Force | Copy-Item -Destination $backup -Recurse -Force
 }
 
-if (Test-Path $resolved) {
-    Remove-Item $resolved -Recurse -Force
-}
+Set-Location $PSScriptRoot
+cargo build --release
+if ($LASTEXITCODE -ne 0) { throw "cargo build --release failed" }
+
+$targetDir = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $PSScriptRoot "target" }
+$builtExe = Join-Path $targetDir "release\LocalDeck.exe"
+
 New-Item -ItemType Directory -Force $resolved | Out-Null
-if ($hadPrimaryData) {
-    New-Item -ItemType Directory -Force $primaryData | Out-Null
-    Get-ChildItem -LiteralPath $primaryBackup -Force | Copy-Item -Destination $primaryData -Recurse -Force
-    Write-Host "Preserved existing LocalDeck-data settings." -ForegroundColor DarkCyan
-}
-
-# 1. Primary: small single-file exe. It uses the installed .NET 8 Desktop Runtime
-#    and never extracts native files to %TEMP%.
-$frameworkStage = Join-Path $resolved "_framework"
-dotnet publish $project `
-    -c Release `
-    -r win-x64 `
-    --self-contained false `
-    -p:PublishSingleFile=true `
-    -p:IncludeNativeLibrariesForSelfExtract=false `
-    -p:EnableCompressionInSingleFile=false `
-    -p:DebugType=None `
-    -p:DebugSymbols=false `
-    -o $frameworkStage
-
-if ($LASTEXITCODE -ne 0) {
-    throw "dotnet publish (single file) failed with exit code $LASTEXITCODE"
-}
-Copy-Item (Join-Path $frameworkStage "LocalDeck.exe") (Join-Path $resolved "LocalDeck.exe") -Force
-Remove-Item $frameworkStage -Recurse -Force
-
-# 2. Portable: fully self-contained folder. No .NET runtime needed, and no temp extraction.
-$portable = Join-Path $resolved "LocalDeck-portable"
-dotnet publish $project `
-    -c Release `
-    -r win-x64 `
-    --self-contained true `
-    -p:PublishSingleFile=false `
-    -p:IncludeNativeLibrariesForSelfExtract=false `
-    -p:DebugType=None `
-    -p:DebugSymbols=false `
-    -o $portable
-
-if ($LASTEXITCODE -ne 0) {
-    throw "dotnet publish (portable) failed with exit code $LASTEXITCODE"
-}
-
-# 3. Support files.
-Copy-Item (Join-Path $PSScriptRoot "README.md") (Join-Path $resolved "README.md") -Force
-Copy-Item (Join-Path $PSScriptRoot "快速开始.txt") (Join-Path $resolved "快速开始.txt") -Force
-Copy-Item (Join-Path $PSScriptRoot "刷新Windows图标.cmd") (Join-Path $resolved "刷新Windows图标.cmd") -Force
-Copy-Item (Join-Path $PSScriptRoot "启动桌仪.cmd") (Join-Path $resolved "启动桌仪.cmd") -Force
+Copy-Item $builtExe (Join-Path $resolved "LocalDeck.exe") -Force
 Copy-Item (Join-Path $PSScriptRoot "assets\DSEG-LICENSE.txt") (Join-Path $resolved "DSEG-LICENSE.txt") -Force
-Copy-Item (Join-Path $PSScriptRoot "assets\LibreHardwareMonitor-NOTICE.txt") (Join-Path $resolved "LibreHardwareMonitor-NOTICE.txt") -Force
-Copy-Item (Join-Path $PSScriptRoot "screenshots") (Join-Path $resolved "screenshots") -Recurse -Force
-Copy-Item (Join-Path $PSScriptRoot "快速开始.txt") (Join-Path $portable "快速开始.txt") -Force
-Copy-Item (Join-Path $PSScriptRoot "刷新Windows图标.cmd") (Join-Path $portable "刷新Windows图标.cmd") -Force
-Copy-Item (Join-Path $PSScriptRoot "启动桌仪.cmd") (Join-Path $portable "启动桌仪.cmd") -Force
-Copy-Item (Join-Path $PSScriptRoot "assets\DSEG-LICENSE.txt") (Join-Path $portable "DSEG-LICENSE.txt") -Force
-Copy-Item (Join-Path $PSScriptRoot "assets\LibreHardwareMonitor-NOTICE.txt") (Join-Path $portable "LibreHardwareMonitor-NOTICE.txt") -Force
-
-# 4. One downloadable portable archive.
-$zip = Join-Path $resolved "LocalDeck-portable.zip"
-try {
-    Compress-Archive -Path $portable -DestinationPath $zip -CompressionLevel Optimal
-}
-catch {
-    Write-Warning "Portable zip was not created: $($_.Exception.Message)"
+if (Test-Path (Join-Path $PSScriptRoot "README.md")) {
+    Copy-Item (Join-Path $PSScriptRoot "README.md") (Join-Path $resolved "README.md") -Force
 }
 
-if ($hadPortableData) {
-    New-Item -ItemType Directory -Force $portableData | Out-Null
-    Get-ChildItem -LiteralPath $portableBackup -Force | Copy-Item -Destination $portableData -Recurse -Force
-    Write-Host "Preserved existing portable settings (not included in the zip)." -ForegroundColor DarkCyan
-}
-if (Test-Path $dataBackupRoot) {
-    Remove-Item $dataBackupRoot -Recurse -Force
+if ($backup) {
+    New-Item -ItemType Directory -Force $primaryData | Out-Null
+    Get-ChildItem -LiteralPath $backup -Force | Copy-Item -Destination $primaryData -Recurse -Force
+    Remove-Item $backup -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-# The DSH workspace is low-integrity by design. Re-label distributables as
-# Medium so double-click launches by the normal user can create a tray icon.
-$artifacts = @(
-    (Join-Path $resolved "LocalDeck.exe"),
-    (Join-Path $portable "LocalDeck.exe"),
-    (Join-Path $resolved "启动桌仪.cmd"),
-    (Join-Path $portable "启动桌仪.cmd"),
-    $zip
-)
-foreach ($artifact in $artifacts) {
-    if (Test-Path $artifact) {
-        try { icacls $artifact /setintegritylevel Medium | Out-Null } catch { }
-        try { Unblock-File -LiteralPath $artifact -ErrorAction SilentlyContinue } catch { }
-    }
+$exeOut = Join-Path $resolved "LocalDeck.exe"
+if (Test-Path $exeOut) {
+    try { icacls $exeOut /setintegritylevel Medium | Out-Null } catch {}
+    try { Unblock-File -LiteralPath $exeOut -ErrorAction SilentlyContinue } catch {}
 }
 
-$singleSize = [math]::Round((Get-Item (Join-Path $resolved "LocalDeck.exe")).Length / 1KB, 0)
-$portableSize = [math]::Round(
-    (Get-ChildItem $portable -Recurse -File | Measure-Object Length -Sum).Sum / 1MB, 1)
-Write-Host ""
-Write-Host "Primary:   $resolved\LocalDeck.exe (${singleSize} KB, needs .NET 8 Desktop Runtime)" -ForegroundColor Green
-Write-Host "Portable:  $portable\LocalDeck.exe ($portableSize MB, no runtime needed)" -ForegroundColor Green
-if (Test-Path $zip) {
-    Write-Host "Archive:   $zip" -ForegroundColor Green
-}
-
+$kb = [math]::Round((Get-Item (Join-Path $resolved "LocalDeck.exe")).Length / 1KB, 1)
+Write-Host "Built standalone Rust LocalDeck.exe: $kb KB (zero runtime needed)" -ForegroundColor Green

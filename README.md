@@ -1,70 +1,64 @@
-# 桌仪 · LocalDeck 1.10.0
+# 桌仪 · LocalDeck 2.0.0
 
-一个 Windows 11 桌面迷你仪表：CPU、内存、温度、NVIDIA GPU、网络，以及 Codex、Antigravity、Claude、DeepSeek、MiniMax 五路额度与余额，全部放进一块 **360 × 360** 的方形 LCD。
+一个纯 Rust 原生 Windows 11 桌面迷你仪表：CPU、内存、温度、核显 / 独显、网络，以及 Codex、Antigravity、Claude、DeepSeek、MiniMax 五路额度与余额，全部放进一块 **360 × 360** 的方形 LCD。
+
+单文件仅约 **906 KB**，零运行时依赖（无需 .NET、无需 WebView2），静息私有内存约 **15 MB**，直接双击 `LocalDeck.exe` 即可运行。
 
 > **GitHub 源码**：https://github.com/coffaye/local-deck  
 > **下载最新版**：https://github.com/coffaye/local-deck/releases/latest
 
-![性能优先主题](screenshots/demo/01-monitor.png)
+![赛博朋克 · 性能优先](screenshots/demo/01-monitor.png)
 
 > 截图使用演示数据；实际运行时硬件与额度均从本机读取。
 
-![额度优先主题](screenshots/demo/06-monitor-quota-2x.png)
+![赛博朋克 · 额度优先](screenshots/demo/06-monitor-quota-2x.png)
+
+![极简浅色](screenshots/demo/08-light-2x.png)
+
+![琥珀终端](screenshots/demo/09-amber-2x.png)
+
+![窗内设置页](screenshots/demo/02-settings.png)
 
 ## 当前版本
 
+- **纯 Rust 原生架构**：Win32 + Direct2D / DirectWrite / WIC + WinHTTP + 原生 PDH / DXGI / NVML / `GetIfTable2`。无 .NET Runtime、无 WebView2、无 LibreHardwareMonitor，免安装单文件约 **906 KB**，私有内存约 **15 MB**，静息 CPU 接近 **0%**。
 - **双样式**：设置 → 窗口右侧的「样式」选择「性能优先 / 额度优先」，保存后立即切换并持久化。
   - **性能优先**：CPU / 内存大数字在上，历史曲线居中，额度区在底部。
   - **额度优先**：额度区置顶并放大五路数值；CPU / 内存缩小，曲线下移，传感器行留底部。
-- **三套主题**：设置 → 窗口右侧的「主题」可选「赛博朋克」（默认）/「极简浅色」/「琥珀终端」；切换后色调、字体、明暗与颜色搭配整体变化，版式、窗口尺寸与数据源都不变。
-- **额度区（上排 2 卡 / 下排 3 卡）**：在保持 `360 × 360` 窗口不变的前提下重新排布：
-  - 上排：`CODEX`（5H / 7D，各自重置时间显示在对应数值下方）｜`ANTIGRAVITY`（卡内分 `GEMINI` 和 `CLAUDE` 两组，各显示 5H / 7D 剩余与重置）。
-  - 下排：`CLAUDE`（API 余额）｜`DEEPSEEK`（余额）｜`MINIMAX`（M Plan 5H / 7D）。
-  - Claude / DeepSeek 的金额使用相同的固定行高和居中规则；Claude 的「今日」放在金额行下方的独立保留行，不会把金额本身推高或缩小。
-  - 上排保持 Codex / Antigravity 两卡，下排由 Claude / DeepSeek 两块扩展为 **Claude / DeepSeek / MiniMax 三块**；顶部、高度和整体 360 × 360 不变。
-  - Codex 有两项，Antigravity 是两组小表，Claude / DeepSeek 为单项，MiniMax 为 5H / 7D 双项；所有项在各自区域对齐。
-  - 两套主题重新分配了额度区、曲线和传感器行的高度，温度 / 核显 / 独显 / 网络行与额度区都能完整显示，不再互相挤掉。
-- **Antigravity 额度（agy CLI）**：自动检测本机 `agy` CLI（设置 → 数据源 → `Antigravity (agy) 路径`），只读执行 `usage --json` / `/usage`，一次读取 `Gemini Models` 与 `Claude and GPT models` 两组额度；不发送模型请求，也不读取或落盘 OAuth Token。
-- **MiniMax M Plan**：设置中填写 M Plan 订阅 Key 后，通过官方 `GET /v1/token_plan/remains` 读取 5 小时 / 7 天剩余额度；底部 MiniMax 卡显示两个百分比和重置时间。
-- **Claude 余额**：自动读取 Claude CLI 的 `~/.claude/settings.json`，用其中的 `ANTHROPIC_AUTH_TOKEN` 和 `ANTHROPIC_BASE_URL` 推导 `/v1/usage`，显示供应商预付费余额和今日消耗；配置并入「数据源」卡片，可覆盖查询地址或 Key。
-- **设置滚动**：内容超出时使用深紫主题的竖向滚动条，「保存并应用」固定在底部。
-- **360 × 360 固定方形窗口**，布局紧凑，不支持拖拽缩放。
-- **窗口吸附**：拖动时可贴齐屏幕工作区、其他窗口边缘，以及部分程序通过 Windows 无障碍接口提供的分隔线；可在设置 → 窗口中关闭。普通绘制线条和未暴露的分隔线无法识别。
-- **背景透明度滑条**：位于顶部图钉左侧，只调整背景 alpha，文字、数字和控件保持不透明。
+- **三套主题**：设置 → 窗口右侧的「主题」可选「赛博朋克」（默认）/「极简浅色」/「琥珀终端」；检测台与设置页整体色调、字体与明暗联动切换，版式、窗口尺寸与数据源不变。
+- **额度区（上排 2 卡 / 下排 3 卡）**：
+  - 上排：`CODEX`（5H / 7D 剩余与各自重置时间）｜`ANTIGRAVITY`（卡内 `GEMINI` 与 `CLAUDE` 两组，各含 5H / 7D 剩余与重置）。
+  - 下排：`CLAUDE`（API 余额与今日消耗）｜`DEEPSEEK`（官方余额）｜`MINIMAX`（M Plan 5H / 周剩余与重置）。
+- **同框设置页**：顶部 `检测台 / 设置` 在同一个 `360 × 360` 窗框内无缝切换；包含「数据源 / 刷新 / 窗口」三组卡片、主题色细滚动条、下拉浮层、胶囊开关、后台异步连接测试，以及固定在底部的「保存并应用」按钮。
+- **360 × 360 固定方形窗口**：布局紧凑，不支持拖拽缩放，拖动顶部空白处移动。
+- **窗口吸附**：拖动时可贴齐屏幕工作区、其他窗口边缘，以及部分程序通过 Windows UI Automation 暴露的分隔线；可在设置 → 窗口中关闭。
+- **背景透明度滑条**：位于顶部图钉左侧，只调整背景 alpha，文字、数字和控件保持 100% 不透明。
 - **标题栏隐藏**：失焦时整块窗框上沿下移、窗口高度缩短，正文位置不变；重新聚焦恢复。
-- **系统托盘**：点 X 隐藏到通知区（电池 / 时间所在区域）；左键打开，右键菜单提供「打开 / 退出」。Windows 11 新图标可能在 `^` 里，展开后拖出一次即可固定。
-- **启动优化**：硬件传感器在后台初始化，窗口约 1 秒出现，CPU / 内存先显示，核显数据随后补齐。
-- **设置页**：三组卡片；主题、刷新间隔、窗口开关和数据源配置；保存按钮固定在底部，不会被裁切。
+- **系统托盘**：点 X 隐藏到通知区；左键打开，右键原生菜单提供「打开 / 退出」。Windows 11 新图标可能在 `^` 中，展开后拖出一次即可固定。
 
 ## 下载与运行
 
 Release 资产：
 
-- `LocalDeck.exe`：单文件，需要 **.NET 8 Desktop Runtime**（约 2.3 MB）。
-- `LocalDeck-portable.zip`：自包含文件夹，不需要安装 .NET（约 68 MB）。
-- `start-localdeck.cmd`：推荐启动入口；对应压缩包里的 `启动桌仪.cmd`。
-- `SHA256SUMS.txt`：三个文件的 SHA256。
+- `LocalDeck.exe`：独立单文件（Windows x64，约 **906 KB**），零外部依赖，直接双击运行。
+- `SHA256SUMS.txt`：可执行文件的 SHA256 校验值。
 
-**推荐**：从 [Releases](https://github.com/coffaye/local-deck/releases/latest) 下载 exe 和 `start-localdeck.cmd` 放在同一目录，双击启动脚本。它会先解除下载阻止、设置普通权限，再启动程序。
+不需要管理员权限，也不会解压到 `%TEMP%`。程序未做商业代码签名，首次下载运行可能出现 Windows SmartScreen 提示，点击「更多信息 → 仍要运行」即可。
 
-直接启动 `LocalDeck.exe` 也可以；程序未做商业代码签名，首次可能看到 SmartScreen「仍要运行」，点「更多信息 → 仍要运行」即可。启动脚本和程序自身都会尽量移除后续的下载阻止。
+**关闭 / 退出**：点 X 隐藏到托盘，不退出。左键托盘图标恢复；右键托盘图标选「退出」真正结束进程。若系统策略拒绝托盘注册，程序会退化为最小化到任务栏。
 
-自包含版必须保留整个文件夹，不能只复制单个 exe。两种版本都不需要管理员权限，也不会解压到 `%TEMP%`。
-
-**关闭 / 退出**：点 X 只隐藏到托盘，不是退出。左键托盘图标恢复；右键托盘图标选「退出」才真正结束进程。如果系统策略拒绝托盘注册，程序会退化为最小化到任务栏，而不是消失；此时可用任务栏右键关闭退出。
-
-**设置与密钥**：如果 exe 同目录已有 `LocalDeck-data\settings.json`，程序优先使用它；否则使用 `%APPDATA%\LocalDeck\settings.json`。DeepSeek Key 使用 Windows DPAPI 加密，不会明文落盘，也不会进入仓库或 Release 资产。
+**设置与密钥**：如果 `LocalDeck.exe` 同目录已有 `LocalDeck-data\settings.json`，程序优先使用它；否则使用 `%APPDATA%\LocalDeck\settings.json`。API Key 使用 Windows DPAPI 加密，不会明文落盘，也不会进入仓库或 Release 资产。
 
 ## 界面与数据
 
 ### 检测台
 
-- **CPU**：`GetSystemTimes` 采样，DSEG7 数字、分段网格和历史曲线。
+- **CPU**：`GetSystemTimes` 采样，DSEG7 数字、分段进度格与历史曲线。
 - **内存**：`GlobalMemoryStatusEx`，显示百分比和已用 / 总容量。
-- **CPU 温度**：ACPI 热区的 PDH 计数器，适合看趋势，不等同于 HWiNFO 的 CPU package 温度。
-- **核显**：LibreHardwareMonitor 的 D3D 3D 负载；Radeon 780M 等核显通常没有独立温度传感器，温度显示 `—`。
-- **独显**：NVIDIA NVML，读取利用率和温度，温度单位使用 `℃`。
-- **网络**：所选网卡的收发字节差，显示上下行速率。
+- **CPU 温度**：ACPI 热区 PDH 计数器，适合看趋势，不等同于 HWiNFO 的 CPU package 温度。
+- **核显**：DXGI LUID 匹配 + Windows 原生 PDH `\GPU Engine(*engtype_3D)\Utilization Percentage` 只读采样；核显通常无独立温度传感器，温度显示 `—`。
+- **独显**：动态加载系统 `nvml.dll`（NVIDIA NVML），读取利用率和温度（单位 `℃`）。
+- **网络**：`GetIfTable2` 统计所选网卡收发字节差，自动过滤虚拟过滤驱动，显示上下行速率。
 - **刷新**：硬件刷新可在 1 / 2 / 5 / 10 秒间切换。
 
 ### Codex 额度
@@ -72,35 +66,26 @@ Release 资产：
 展示 5H / 7D 剩余额度与各自的重置时间。读取链路只读，不消费额度、不执行重置：
 
 1. 本机 `codex app-server` 的只读 JSON-RPC；
-2. 本机 Codex 登录态；
+2. 本机 Codex 登录态（WinHTTP 只读请求）；
 3. 最近的本地 rollout 快照。
 
 不会刷新或写入 Codex token，也不会把 token 写入日志或发送给第三方。
 
 ### Antigravity 额度（Gemini / Claude+GPT）
 
-通过本机官方 Antigravity CLI（`agy`）以只读方式执行 `/usage`，解析 `command.data.groups` 中的两组额度，各含 5 小时 / 7 天窗口：
+通过本机官方 Antigravity CLI（`agy`）只读执行 `/usage`，解析 `command.data.groups` 中的两组额度（`Gemini Models` 与 `Claude and GPT models`），各含 5 小时 / 7 天窗口与重置时间；100% 且 `reset_time` 为 epoch-zero 时显示 `—`。
 
-- `Gemini Models`：Gemini / Orchestrator 共用额度；
-- `Claude and GPT models`：Antigravity 内的 Claude / GPT 模型组额度。
-
-右上卡 `ANTIGRAVITY` 内用两行小表同时显示四个百分比及各自重置时间；100% 且 `reset_time` 为 epoch-zero 时显示 `—`，不会显示 1970 年。
-
-自动扫描 PATH 与常见安装目录中的 `agy`；也可在设置 → 数据源 → `Antigravity (agy) 路径` 浏览指定并测试。未安装 `agy` 时优雅显示「未配置」。
+自动扫描 PATH 与常见安装目录中的 `agy`；也可在设置 → 数据源 → `Antigravity (agy) 路径` 浏览指定并测试。未安装 `agy` 时显示「未配置」。
 
 ### Claude 余额
 
-自动读取 `%USERPROFILE%\.claude\settings.json` 的 `env.ANTHROPIC_AUTH_TOKEN` 和 `env.ANTHROPIC_BASE_URL`，默认请求：
+自动读取 `%USERPROFILE%\.claude\settings.json` 的 `env.ANTHROPIC_AUTH_TOKEN` 和 `env.ANTHROPIC_BASE_URL`，默认只读请求：
 
 ```text
 <ANTHROPIC_BASE_URL>/v1/usage
 ```
 
-显示供应商返回的余额（USD / CNY）和今日实际消耗。读取是只读的，不会调用模型、不会消费额度。
-
-- 如果 Base URL 或 Key 不在 Claude CLI 配置中，可以在设置 → 数据源 → Claude 里手动填写查询地址和 Key；
-- 手动 Key 使用 DPAPI 加密保存，留空时继续使用 Claude CLI 配置；
-- 供应商接口不可用时显示「连接失败」，不影响其他卡片。
+显示供应商返回的余额（USD / CNY）和今日实际消耗。可在设置 → 数据源中覆盖查询地址或手动填入 Key（DPAPI 加密保存，留空继续使用 Claude CLI 配置）。
 
 ### DeepSeek 余额
 
@@ -108,77 +93,62 @@ Release 资产：
 
 ### MiniMax M Plan
 
-在设置 → 数据源 → `MiniMax Key（M Plan）` 填入 **M Plan 订阅 Key**（不是普通按量计费 API Key）。默认查询：
+在设置 → 数据源 → `MiniMax Key（M Plan）` 填入 **M Plan 订阅 Key**（非按量计费普通 Key），默认只读查询：
 
 ```text
 https://www.minimax.cn/v1/token_plan/remains
 ```
 
-如需国际站可改为 `https://www.minimax.io/v1/token_plan/remains`。接口只读，返回 5 小时 / 周两个窗口；底部 MINIMAX 卡同时显示两项百分比与重置时间。
+如需国际站可改为 `https://www.minimax.io/v1/token_plan/remains`。底部 MINIMAX 卡显示 5 小时 / 周两个剩余百分比与重置时间。
 
-MiniMax Code 桌面客户端本身的登录态不直接读取；它不提供稳定的本地额度 CLI，配置里的 `sk-xxx` 只是占位符。
+## 构建与验证
 
-## 设置
-
-设置页为三组卡片：
-
-- **数据源**：Codex 路径、DeepSeek 密钥、Claude 查询地址 / Key、Antigravity (`agy`) 路径、MiniMax M Plan Key / 查询地址（同一张卡片）；支持自动检测、浏览、测试和清除。
-- **刷新**：统计网卡、额度刷新（1 / 5 / 15 / 30 分钟）、硬件刷新。
-- **窗口**：主题、窗口置顶、开机启动、标题栏隐藏。
-- 底部固定「保存并应用」；保存后主题、刷新间隔和开关立即生效。
-
-顶部图钉左侧的短滑条单独控制背景透明度。
-
-## 构建
-
-要求 Windows x64、.NET 8 SDK：
+要求 Windows x64、Rust (`x86_64-pc-windows-gnu` 或 MSVC 工具链)：
 
 ```powershell
 pwsh .\build.ps1
 ```
 
-输出：
-
-- `dist\LocalDeck.exe`：框架单文件，不需要 Temp 解压，需要 .NET 8 Desktop Runtime；
-- `dist\LocalDeck-portable\`：自包含文件夹；
-- `dist\LocalDeck-portable.zip`；
-- `dist\README.md`、`快速开始.txt`、截图、字体许可证和 LHM 说明。
+输出 `dist\LocalDeck.exe`（自动保留 `dist\LocalDeck-data\` 下的用户配置并设置 Medium 完整性）。
 
 验证：
 
 ```powershell
+# 无窗口自检（在临时目录运行，输出 LocalDeck-selftest.txt）
 .\dist\LocalDeck.exe --selftest
 
-# 使用演示数据渲染截图
+# 使用演示数据离屏渲染截图
 .\dist\LocalDeck.exe --demo --capture .\screenshots\demo
 ```
 
 ## 已知边界
 
-- 主程序需要 .NET 8 Desktop Runtime；自包含版不需要。两者都不需要管理员权限。
 - 窗口固定为 360 × 360，不提供缩放；可拖动顶部空白处移动。
-- 核显只读取负载，没有可靠的独立温度；独显温度来自 NVML。
-- CPU 温度来自 ACPI，部分主板可能没有该计数器，此时显示 `—`。
+- 核显只读取 3D 负载，没有可靠的独立温度；独显温度来自本机 NVIDIA 驱动的 `nvml.dll`。
+- CPU 温度来自 ACPI，部分主板可能无该计数器，此时显示 `—`。
 - Codex 额度依赖本机登录态；接口不可用时会回退到本地快照。
 - Windows 11 的托盘图标默认可能进入 `^`；应用会尝试设为常显，未生效时拖出一次即可。
-- 未做代码签名，首次直接运行可能出现 SmartScreen；推荐使用启动脚本。
+- 未做商业代码签名，首次下载运行可能出现 SmartScreen 提示。
 - Antigravity 额度依赖本机已安装并登录的官方 `agy` CLI；未安装时显示「未配置」。
 - MiniMax 额度需要 M Plan 订阅 Key；普通按量计费 API Key 不能查询 M Plan 窗口。
-- Claude 余额来自 token 供应商的 `/v1/usage` 接口，字段和语义由供应商决定；默认按 AIJWS 的 `balance` / `usage.today.actual_cost` 解析，换供应商时可在设置里改查询地址。
+- Claude 余额来自供应商 `/v1/usage` 接口，字段和语义由供应商决定，换供应商时可在设置中修改查询地址。
 - DeepSeek 余额需要自己的 API Key；仓库不内置任何账户凭据。
 
 ## 目录
 
 ```text
-LocalDeck.csproj          WPF / .NET 8 项目
-MainWindow.xaml(.cs)      360 × 360 方形界面与窗口流程
-Services/                 硬件、Codex、DeepSeek、设置服务
-Controls/                 DSEG 数字、分段进度条、历史曲线
-ViewModels/               页面状态
-assets/                   嵌入字体与 77 霓虹图标
-启动桌仪.cmd              分发版推荐启动入口
-刷新Windows图标.cmd       Windows 图标缓存刷新
-快速开始.txt              分发版启动说明
+Cargo.toml                Rust 项目配置（Win32 / Direct2D / WinHTTP）
+build.rs                  嵌入 Windows 图标资源
+build.ps1                 发布构建脚本（保留 LocalDeck-data）
+src/main.rs               入口、单实例互斥、--selftest / --capture
+src/settings.rs           配置路径与持久化
+src/dpapi.rs              Windows DPAPI 密钥加解密
+src/http.rs               原生 WinHTTP 客户端
+src/hardware/             CPU / 内存 / 温度 / DXGI+PDH 核显 / NVML 独显 / 网卡采样
+src/quota/                Codex / Antigravity / Claude / DeepSeek / MiniMax 五路只读查询
+src/ui/                   Direct2D 渲染、三套主题、窗内设置页、托盘、窗口吸附
+src/selftest.rs           无窗口自检（13 项）
+assets/                   嵌入 DSEG7 字体、77 霓虹图标与资源脚本
 docs/DESIGN.md            设计说明
 screenshots/              界面证据
 ```
@@ -186,5 +156,4 @@ screenshots/              界面证据
 ## 第三方
 
 - **DSEG7 Classic**，作者 keshikan，SIL Open Font License 1.1；文件位于 `assets/`，许可证见 `assets/DSEG-LICENSE.txt`。
-- **LibreHardwareMonitorLib 0.9.4**，MPL-2.0；用于只读核显负载，说明见 `assets/LibreHardwareMonitor-NOTICE.txt`。
-- Codex 与 DeepSeek 接口的使用受各自服务条款约束；本项目只做本机个人仪表展示。
+- Codex、Antigravity、Claude、DeepSeek 与 MiniMax 接口的使用受各自服务条款约束；本项目只做本机个人仪表展示。

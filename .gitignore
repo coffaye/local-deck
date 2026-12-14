@@ -1,9 +1,13 @@
+target/
 bin/
 obj/
 dist/
 shots/
 LocalDeck-data/
+settings.json
 *.user
 *.log
 LocalDeck-selftest.txt
 codex-*.log
+release-stage-*/
+verify-ui/
