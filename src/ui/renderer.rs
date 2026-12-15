@@ -1,4 +1,8 @@
-use crate::ui::settings_view::{SettingsHit, SettingsUiState};
+use crate::settings::{
+    QUOTA_BIT_ANTIGRAVITY, QUOTA_BIT_CLAUDE, QUOTA_BIT_CODEX, QUOTA_BIT_DEEPSEEK,
+    QUOTA_BIT_MINIMAX, QUOTA_MASK_ALL,
+};
+use crate::ui::settings_view::{SettingsHit, SettingsUiState, ToggleId};
 use crate::ui::state::{DashboardState, Tone};
 use crate::ui::theme::{get_palette, with_alpha, ThemePalette};
 use std::path::Path;
@@ -54,6 +58,157 @@ pub enum TopHover {
     Close,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum QuotaProvider {
+    Codex,
+    Antigravity,
+    Claude,
+    DeepSeek,
+    MiniMax,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct QuotaRowPlan {
+    pub row1: [Option<QuotaProvider>; 3],
+    pub row1_len: usize,
+    pub row2: [Option<QuotaProvider>; 3],
+    pub row2_len: usize,
+}
+
+impl QuotaRowPlan {
+    pub fn row1_slice(&self) -> &[Option<QuotaProvider>] {
+        &self.row1[..self.row1_len]
+    }
+    pub fn row2_slice(&self) -> &[Option<QuotaProvider>] {
+        &self.row2[..self.row2_len]
+    }
+}
+
+/// Zero-allocation deterministic layout planner for all 31 non-empty subsets (1..=5).
+/// Guarantees:
+/// - Antigravity (wide 2x2 table) is never squeezed into a 3-column row.
+/// - Whenever both Claude and DeepSeek are enabled, they always share the same row.
+pub fn plan_quota_rows(mask: u8) -> QuotaRowPlan {
+    let m = if (mask & QUOTA_MASK_ALL) == 0 {
+        QUOTA_MASK_ALL
+    } else {
+        mask & QUOTA_MASK_ALL
+    };
+
+    let has = |bit: u8| (m & bit) != 0;
+    let mut enabled = [None; 5];
+    let mut n = 0usize;
+    for (bit, prov) in [
+        (QUOTA_BIT_CODEX, QuotaProvider::Codex),
+        (QUOTA_BIT_ANTIGRAVITY, QuotaProvider::Antigravity),
+        (QUOTA_BIT_CLAUDE, QuotaProvider::Claude),
+        (QUOTA_BIT_DEEPSEEK, QuotaProvider::DeepSeek),
+        (QUOTA_BIT_MINIMAX, QuotaProvider::MiniMax),
+    ] {
+        if has(bit) {
+            enabled[n] = Some(prov);
+            n += 1;
+        }
+    }
+
+    let mut plan = QuotaRowPlan {
+        row1: [None; 3],
+        row1_len: 0,
+        row2: [None; 3],
+        row2_len: 0,
+    };
+
+    match n {
+        1 => {
+            plan.row1[0] = enabled[0];
+            plan.row1_len = 1;
+        }
+        2 => {
+            plan.row1[0] = enabled[0];
+            plan.row1[1] = enabled[1];
+            plan.row1_len = 2;
+        }
+        3 => {
+            if has(QUOTA_BIT_ANTIGRAVITY) {
+                if has(QUOTA_BIT_CODEX) {
+                    // [Codex | Antigravity] on top, single remaining card wide on bottom
+                    plan.row1[0] = Some(QuotaProvider::Codex);
+                    plan.row1[1] = Some(QuotaProvider::Antigravity);
+                    plan.row1_len = 2;
+                    for p in enabled.into_iter().flatten() {
+                        if p != QuotaProvider::Codex && p != QuotaProvider::Antigravity {
+                            plan.row2[0] = Some(p);
+                            plan.row2_len = 1;
+                            break;
+                        }
+                    }
+                } else {
+                    // Antigravity full-width on top, 2 compact cards balanced on bottom
+                    plan.row1[0] = Some(QuotaProvider::Antigravity);
+                    plan.row1_len = 1;
+                    let mut idx = 0;
+                    for p in enabled.into_iter().flatten() {
+                        if p != QuotaProvider::Antigravity {
+                            plan.row2[idx] = Some(p);
+                            idx += 1;
+                        }
+                    }
+                    plan.row2_len = idx;
+                }
+            } else {
+                // 1 row x 3 cols (no Antigravity -> plenty of width for all 3!)
+                plan.row1[0] = enabled[0];
+                plan.row1[1] = enabled[1];
+                plan.row1[2] = enabled[2];
+                plan.row1_len = 3;
+            }
+        }
+        4 => {
+            // 2x2 grid: keep dual-window/wide cards on top, balance cards (Claude/DeepSeek) paired on bottom.
+            if !has(QUOTA_BIT_MINIMAX) {
+                plan.row1 = [Some(QuotaProvider::Codex), Some(QuotaProvider::Antigravity), None];
+                plan.row2 = [Some(QuotaProvider::Claude), Some(QuotaProvider::DeepSeek), None];
+            } else if !has(QUOTA_BIT_DEEPSEEK) {
+                plan.row1 = [Some(QuotaProvider::Codex), Some(QuotaProvider::Antigravity), None];
+                plan.row2 = [Some(QuotaProvider::Claude), Some(QuotaProvider::MiniMax), None];
+            } else if !has(QUOTA_BIT_CLAUDE) {
+                plan.row1 = [Some(QuotaProvider::Codex), Some(QuotaProvider::Antigravity), None];
+                plan.row2 = [Some(QuotaProvider::DeepSeek), Some(QuotaProvider::MiniMax), None];
+            } else if !has(QUOTA_BIT_ANTIGRAVITY) {
+                plan.row1 = [Some(QuotaProvider::Codex), Some(QuotaProvider::MiniMax), None];
+                plan.row2 = [Some(QuotaProvider::Claude), Some(QuotaProvider::DeepSeek), None];
+            } else {
+                // Missing Codex
+                plan.row1 = [Some(QuotaProvider::Antigravity), Some(QuotaProvider::MiniMax), None];
+                plan.row2 = [Some(QuotaProvider::Claude), Some(QuotaProvider::DeepSeek), None];
+            }
+            plan.row1_len = 2;
+            plan.row2_len = 2;
+        }
+        _ => {
+            plan.row1 = [Some(QuotaProvider::Codex), Some(QuotaProvider::Antigravity), None];
+            plan.row1_len = 2;
+            plan.row2 = [
+                Some(QuotaProvider::Claude),
+                Some(QuotaProvider::DeepSeek),
+                Some(QuotaProvider::MiniMax),
+            ];
+            plan.row2_len = 3;
+        }
+    }
+    plan
+}
+
+fn provider_weight(p: QuotaProvider) -> f32 {
+    match p {
+        QuotaProvider::Antigravity => 1.65,
+        QuotaProvider::Codex => 1.35,
+        QuotaProvider::MiniMax => 1.08,
+        QuotaProvider::Claude => 1.00,
+        QuotaProvider::DeepSeek => 1.00,
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct RenderOptions {
     pub style: i32,              // 0 = 性能优先, 1 = 额度优先
@@ -63,6 +218,7 @@ pub struct RenderOptions {
     pub always_on_top: bool,
     pub active_tab_settings: bool,
     pub hover: TopHover,
+    pub quota_mask: u8,
 }
 
 pub struct DashboardRenderer {
@@ -349,7 +505,7 @@ impl DashboardRenderer {
 
         if opts.style == 1 {
             // 额度优先
-            self.draw_quota_panel(rt, state, pal, x0, body_y + 4.0, w, 158.0, true);
+            self.draw_quota_panel(rt, state, pal, x0, body_y + 4.0, w, 158.0, true, opts.quota_mask);
             self.draw_hero_row(rt, state, pal, x0, body_y + 166.0, w, 62.0, true);
             self.draw_chart_panel(rt, state, pal, x0, body_y + 232.0, w, 46.0);
             self.draw_specs_row(rt, state, pal, x0, body_y + 282.0, w, 38.0);
@@ -358,7 +514,7 @@ impl DashboardRenderer {
             self.draw_hero_row(rt, state, pal, x0, body_y + 4.0, w, 74.0, false);
             self.draw_chart_panel(rt, state, pal, x0, body_y + 82.0, w, 54.0);
             self.draw_specs_row(rt, state, pal, x0, body_y + 140.0, w, 38.0);
-            self.draw_quota_panel(rt, state, pal, x0, body_y + 182.0, w, 138.0, false);
+            self.draw_quota_panel(rt, state, pal, x0, body_y + 182.0, w, 138.0, false, opts.quota_mask);
         }
     }
 
@@ -621,17 +777,44 @@ impl DashboardRenderer {
         // Pill toggle switches
         for (tid, label, lr, pr, checked) in &lay.toggles {
             let hovered = sui.hover == SettingsHit::Toggle(*tid);
+            let is_quota_toggle = matches!(
+                tid,
+                ToggleId::ShowCodex
+                    | ToggleId::ShowDeepSeek
+                    | ToggleId::ShowClaude
+                    | ToggleId::ShowAntigravity
+                    | ToggleId::ShowMiniMax
+            );
+            let (lbl_sz, lbl_col, lbl_align) = if is_quota_toggle {
+                (
+                    7.6,
+                    if hovered {
+                        pal.accent_cyan
+                    } else if *checked {
+                        pal.muted
+                    } else {
+                        pal.dim
+                    },
+                    DWRITE_TEXT_ALIGNMENT_TRAILING,
+                )
+            } else {
+                (
+                    8.5,
+                    if hovered { pal.accent_cyan } else { pal.text },
+                    DWRITE_TEXT_ALIGNMENT_LEADING,
+                )
+            };
             self.draw_text(
                 rt,
                 label,
                 pal.ui_font,
                 false,
-                8.5,
+                lbl_sz,
                 DWRITE_FONT_WEIGHT_NORMAL,
                 DWRITE_FONT_STYLE_NORMAL,
-                if hovered { pal.accent_cyan } else { pal.text },
+                lbl_col,
                 *lr,
-                DWRITE_TEXT_ALIGNMENT_LEADING,
+                lbl_align,
                 DWRITE_PARAGRAPH_ALIGNMENT_CENTER,
             );
             let pill_rr = D2D1_ROUNDED_RECT {
@@ -1789,6 +1972,7 @@ impl DashboardRenderer {
         w: f32,
         h: f32,
         expanded: bool,
+        quota_mask: u8,
     ) {
         let rr = D2D1_ROUNDED_RECT {
             rect: D2D_RECT_F {
@@ -1814,85 +1998,139 @@ impl DashboardRenderer {
         let iw = w - pad_x * 2.0;
         let ih = h - pad_y * 2.0;
 
-        let top_h = (ih * 0.51).round();
-        let div_y = iy + top_h;
-        let bot_y = div_y + 4.0;
-        let bot_h = (iy + ih) - bot_y;
+        let plan = plan_quota_rows(quota_mask);
+        if plan.row2_len == 0 {
+            // Single-row mode (1, 2, or 3 non-Antigravity providers) -> full panel height!
+            self.draw_quota_row(rt, state, pal, plan.row1_slice(), ix, iy, iw, ih, expanded);
+        } else {
+            // Two-row mode (3 with Antigravity, 4, or 5 providers)
+            let top_h = (ih * 0.51).round();
+            let div_y = iy + top_h;
+            let bot_y = div_y + 4.0;
+            let bot_h = (iy + ih) - bot_y;
 
-        // Horizontal divider
-        if let Some(line) = solid(rt, pal.screen_line) {
-            unsafe {
-                rt.DrawLine(
-                    D2D_POINT_2F { x: ix, y: div_y },
-                    D2D_POINT_2F { x: ix + iw, y: div_y },
-                    &line,
-                    1.0,
-                    None,
-                );
+            if let Some(line) = solid(rt, pal.screen_line) {
+                unsafe {
+                    rt.DrawLine(
+                        D2D_POINT_2F { x: ix, y: div_y },
+                        D2D_POINT_2F { x: ix + iw, y: div_y },
+                        &line,
+                        1.0,
+                        None,
+                    );
+                }
+            }
+            self.draw_quota_row(rt, state, pal, plan.row1_slice(), ix, iy, iw, top_h - 4.0, expanded);
+            self.draw_quota_row(rt, state, pal, plan.row2_slice(), ix, bot_y, iw, bot_h, expanded);
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn draw_quota_row(
+        &self,
+        rt: &ID2D1RenderTarget,
+        state: &DashboardState,
+        pal: &ThemePalette,
+        items: &[Option<QuotaProvider>],
+        x: f32,
+        y: f32,
+        w: f32,
+        h: f32,
+        expanded: bool,
+    ) {
+        let mut provs = [QuotaProvider::Codex; 3];
+        let mut count = 0usize;
+        for p in items.iter().flatten() {
+            provs[count] = *p;
+            count += 1;
+        }
+        if count == 0 {
+            return;
+        }
+        if count == 1 {
+            self.draw_provider_card(rt, state, pal, provs[0], x, y, w, h, expanded);
+            return;
+        }
+
+        // Exact tuned fractions for the classic 2-card and 3-card rows; weighted otherwise.
+        let mut fracs = [0.0f32; 3];
+        if count == 2 && provs[0] == QuotaProvider::Codex && provs[1] == QuotaProvider::Antigravity {
+            fracs[0] = 0.485;
+            fracs[1] = 0.515;
+        } else if count == 3
+            && provs[0] == QuotaProvider::Claude
+            && provs[1] == QuotaProvider::DeepSeek
+            && provs[2] == QuotaProvider::MiniMax
+        {
+            fracs[0] = 0.325;
+            fracs[1] = 0.325;
+            fracs[2] = 0.350;
+        } else {
+            let mut sum = 0.0f32;
+            for i in 0..count {
+                sum += provider_weight(provs[i]);
+            }
+            for i in 0..count {
+                fracs[i] = provider_weight(provs[i]) / sum;
             }
         }
 
-        // ── TOP ROW: 2 cards (CODEX | ANTIGRAVITY) ──
-        let top_mid = ix + iw * 0.485;
-        if let Some(line) = solid(rt, pal.screen_line) {
-            unsafe {
-                rt.DrawLine(
-                    D2D_POINT_2F { x: top_mid, y: iy },
-                    D2D_POINT_2F { x: top_mid, y: div_y - 4.0 },
-                    &line,
-                    1.0,
-                    None,
-                );
-            }
-        }
-        self.draw_codex_card(rt, state, pal, ix, iy, top_mid - ix - 5.0, top_h - 4.0, expanded);
-        self.draw_antigravity_card(
-            rt,
-            state,
-            pal,
-            top_mid + 6.0,
-            iy,
-            (ix + iw) - (top_mid + 6.0),
-            top_h - 4.0,
-            expanded,
-        );
+        let pad = 5.0f32;
+        let line_br = solid(rt, pal.screen_line);
+        let mut cur_x = x;
+        for i in 0..count {
+            let slot_w = if i + 1 == count {
+                (x + w) - cur_x
+            } else {
+                (w * fracs[i]).round()
+            };
+            let card_x = if i == 0 { cur_x } else { cur_x + pad };
+            let card_r = if i + 1 == count {
+                x + w
+            } else {
+                cur_x + slot_w - pad
+            };
+            let card_w = (card_r - card_x).max(40.0);
+            self.draw_provider_card(rt, state, pal, provs[i], card_x, y, card_w, h, expanded);
 
-        // ── BOTTOM ROW: 3 cards (CLAUDE | DEEPSEEK | MINIMAX) ──
-        let c1_w = iw * 0.325;
-        let c2_w = iw * 0.325;
-        let d1_x = ix + c1_w;
-        let d2_x = d1_x + c2_w;
-        if let Some(line) = solid(rt, pal.screen_line) {
-            unsafe {
-                rt.DrawLine(
-                    D2D_POINT_2F { x: d1_x, y: bot_y },
-                    D2D_POINT_2F { x: d1_x, y: bot_y + bot_h },
-                    &line,
-                    1.0,
-                    None,
-                );
-                rt.DrawLine(
-                    D2D_POINT_2F { x: d2_x, y: bot_y },
-                    D2D_POINT_2F { x: d2_x, y: bot_y + bot_h },
-                    &line,
-                    1.0,
-                    None,
-                );
+            if i + 1 < count {
+                let div_x = cur_x + slot_w;
+                if let Some(line) = &line_br {
+                    unsafe {
+                        rt.DrawLine(
+                            D2D_POINT_2F { x: div_x, y },
+                            D2D_POINT_2F { x: div_x, y: y + h },
+                            line,
+                            1.0,
+                            None,
+                        );
+                    }
+                }
             }
+            cur_x += slot_w;
         }
+    }
 
-        self.draw_claude_card(rt, state, pal, ix, bot_y, c1_w - 5.0, bot_h, expanded);
-        self.draw_deepseek_card(rt, state, pal, d1_x + 5.0, bot_y, c2_w - 10.0, bot_h, expanded);
-        self.draw_minimax_card(
-            rt,
-            state,
-            pal,
-            d2_x + 5.0,
-            bot_y,
-            (ix + iw) - (d2_x + 5.0),
-            bot_h,
-            expanded,
-        );
+    #[allow(clippy::too_many_arguments)]
+    fn draw_provider_card(
+        &self,
+        rt: &ID2D1RenderTarget,
+        state: &DashboardState,
+        pal: &ThemePalette,
+        provider: QuotaProvider,
+        x: f32,
+        y: f32,
+        w: f32,
+        h: f32,
+        expanded: bool,
+    ) {
+        match provider {
+            QuotaProvider::Codex => self.draw_codex_card(rt, state, pal, x, y, w, h, expanded),
+            QuotaProvider::Antigravity => self.draw_antigravity_card(rt, state, pal, x, y, w, h, expanded),
+            QuotaProvider::Claude => self.draw_claude_card(rt, state, pal, x, y, w, h, expanded),
+            QuotaProvider::DeepSeek => self.draw_deepseek_card(rt, state, pal, x, y, w, h, expanded),
+            QuotaProvider::MiniMax => self.draw_minimax_card(rt, state, pal, x, y, w, h, expanded),
+        }
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -1984,12 +2222,35 @@ impl DashboardRenderer {
     ) {
         self.draw_card_header(rt, pal, x, y, w, "CODEX", "", &state.codex.status_text, state.codex.status_tone);
         let dstyle = if pal.use_embedded_dseg { DWRITE_FONT_STYLE_ITALIC } else { DWRITE_FONT_STYLE_NORMAL };
-        let val_sz = if expanded { 17.5 } else { 15.0 };
-        let gap = 6.0;
+        let tall = h >= 95.0;
+        let wide = w >= 240.0;
+        let gap = if wide { 16.0 } else if w >= 150.0 { 6.0 } else { 4.0 };
         let cw = (w - gap) / 2.0;
+
+        let base_val_sz: f32 = if tall && wide {
+            if expanded { 28.0 } else { 25.0 }
+        } else if tall {
+            if expanded { 21.0 } else { 19.0 }
+        } else if wide {
+            if expanded { 19.5 } else { 17.5 }
+        } else if expanded {
+            17.5
+        } else {
+            15.0
+        };
+        // Clamp font size to column width so "100%" never clips horizontally even in 3-col mode.
+        let val_sz = base_val_sz.min((cw / 3.65).max(11.5));
+        let lbl_sz = if tall { 7.5 } else if expanded { 6.8 } else { 6.0 };
+        let lbl_h = if tall { 12.0 } else { 9.0 };
+        let vh = (val_sz * 1.32).max(18.0);
+        let bar_h = if tall && wide { 5.0 } else if tall { 4.0 } else { 3.0 };
+        let reset_sz = if tall { 6.6 } else { 5.5 };
+        let reset_h = if tall { 13.0 } else { 10.0 };
+        let segs = if cw >= 115.0 { 22 } else if cw >= 68.0 { 16 } else { 12 };
+
+        let content_h = lbl_h + vh + 2.0 + bar_h + 3.0 + reset_h;
         let cy = y + 12.0;
-        let ch = (h - 12.0).max(38.0);
-        let content_h = if expanded { 48.0 } else { 42.0 };
+        let ch = (h - 12.0).max(content_h);
         let sy = cy + ((ch - content_h) * 0.5).max(0.0);
 
         let cols = [
@@ -2003,15 +2264,14 @@ impl DashboardRenderer {
                 lbl,
                 pal.ui_font,
                 false,
-                if expanded { 6.8 } else { 6.0 },
+                lbl_sz,
                 DWRITE_FONT_WEIGHT_SEMI_BOLD,
                 DWRITE_FONT_STYLE_NORMAL,
                 pal.muted,
-                D2D_RECT_F { left: cx, top: sy, right: cx + cw, bottom: sy + 9.0 },
+                D2D_RECT_F { left: cx, top: sy, right: cx + cw, bottom: sy + lbl_h },
                 DWRITE_TEXT_ALIGNMENT_CENTER,
                 DWRITE_PARAGRAPH_ALIGNMENT_CENTER,
             );
-            let vh = if expanded { 22.0 } else { 19.0 };
             self.draw_text(
                 rt,
                 pct,
@@ -2021,18 +2281,19 @@ impl DashboardRenderer {
                 DWRITE_FONT_WEIGHT_BOLD,
                 dstyle,
                 tone_color(pal, tone),
-                D2D_RECT_F { left: cx - 2.0, top: sy + 9.0, right: cx + cw + 2.0, bottom: sy + 9.0 + vh },
+                D2D_RECT_F { left: cx - 2.0, top: sy + lbl_h, right: cx + cw + 2.0, bottom: sy + lbl_h + vh },
                 DWRITE_TEXT_ALIGNMENT_CENTER,
                 DWRITE_PARAGRAPH_ALIGNMENT_CENTER,
             );
+            let bar_y = sy + lbl_h + vh + 2.0;
             self.draw_segmented_bar(
                 rt,
                 cx + 1.0,
-                sy + 10.0 + vh,
+                bar_y,
                 cw - 2.0,
-                3.0,
+                bar_h,
                 val,
-                16,
+                segs,
                 tone_color(pal, tone),
                 pal.screen_track,
             );
@@ -2042,11 +2303,11 @@ impl DashboardRenderer {
                 &rtxt,
                 pal.ui_font,
                 false,
-                5.5,
+                reset_sz,
                 DWRITE_FONT_WEIGHT_NORMAL,
                 DWRITE_FONT_STYLE_NORMAL,
                 pal.dim,
-                D2D_RECT_F { left: cx - 2.0, top: sy + 14.0 + vh, right: cx + cw + 2.0, bottom: sy + 24.0 + vh },
+                D2D_RECT_F { left: cx - 2.0, top: bar_y + bar_h + 3.0, right: cx + cw + 2.0, bottom: bar_y + bar_h + 3.0 + reset_h },
                 DWRITE_TEXT_ALIGNMENT_CENTER,
                 DWRITE_PARAGRAPH_ALIGNMENT_CENTER,
             );
@@ -2077,16 +2338,36 @@ impl DashboardRenderer {
             state.antigravity.status_tone,
         );
         let dstyle = if pal.use_embedded_dseg { DWRITE_FONT_STYLE_ITALIC } else { DWRITE_FONT_STYLE_NORMAL };
-        let val_sz = if expanded { 14.0 } else { 12.0 };
-        let body_y = y + 13.0;
-        let row_h = ((h - 13.0) / 2.0).max(20.0);
+        let tall = h >= 95.0;
+        let wide = w >= 240.0;
 
-        // Columns: Label (38px) | 5H col | 7D col
-        let lbl_w = 36.0;
+        let lbl_w = if wide { 58.0 } else if w >= 190.0 { 44.0 } else { 36.0 };
         let rem_w = (w - lbl_w).max(80.0);
         let c5_x = x + lbl_w;
         let cw = rem_w / 2.0;
         let c7_x = c5_x + cw;
+
+        let base_val_sz: f32 = if tall && wide {
+            if expanded { 21.5 } else { 19.5 }
+        } else if tall {
+            if expanded { 16.5 } else { 15.0 }
+        } else if expanded {
+            14.0
+        } else {
+            12.0
+        };
+        let val_sz = base_val_sz.min(((cw - 14.0) / 3.45).max(11.0));
+        let tag_sz = if tall && wide { 7.0 } else if tall { 6.0 } else { 5.2 };
+        let tag_w = if tall && wide { 18.0 } else if tall { 15.0 } else { 13.0 };
+        let name_sz = if tall && wide { 8.5 } else if tall { 7.2 } else { 6.2 };
+        let reset_sz = if tall && wide { 7.0 } else if tall { 6.0 } else { 5.2 };
+
+        let avail_h = (h - 13.0).max(40.0);
+        let max_row_h = if tall { 48.0 } else { 36.0 };
+        let row_h = (avail_h / 2.0).clamp(20.0, max_row_h);
+        let total_rows_h = row_h * 2.0;
+        let body_y = y + 13.0 + ((avail_h - total_rows_h) * 0.5).max(0.0);
+        let val_h = (val_sz * 1.25).min(row_h - 8.0).max(14.5);
 
         for (idx, g) in state.antigravity.groups.iter().take(2).enumerate() {
             let ry = body_y + idx as f32 * row_h;
@@ -2095,11 +2376,11 @@ impl DashboardRenderer {
                 &g.name,
                 pal.mono_font,
                 false,
-                6.2,
+                name_sz,
                 DWRITE_FONT_WEIGHT_SEMI_BOLD,
                 DWRITE_FONT_STYLE_NORMAL,
                 pal.muted,
-                D2D_RECT_F { left: x, top: ry, right: x + lbl_w, bottom: ry + row_h - 4.0 },
+                D2D_RECT_F { left: x, top: ry, right: x + lbl_w, bottom: ry + row_h - 3.0 },
                 DWRITE_TEXT_ALIGNMENT_LEADING,
                 DWRITE_PARAGRAPH_ALIGNMENT_CENTER,
             );
@@ -2108,17 +2389,16 @@ impl DashboardRenderer {
                 (c5_x, "5H", &g.p5_text, g.p5_tone, &g.p5_reset),
                 (c7_x, "7D", &g.p7_text, g.p7_tone, &g.p7_reset),
             ] {
-                let val_h = if expanded { 17.0 } else { 14.5 };
                 self.draw_text(
                     rt,
                     tag,
                     pal.ui_font,
                     false,
-                    5.2,
+                    tag_sz,
                     DWRITE_FONT_WEIGHT_NORMAL,
                     DWRITE_FONT_STYLE_NORMAL,
                     pal.dim,
-                    D2D_RECT_F { left: cx, top: ry + 2.0, right: cx + 13.0, bottom: ry + val_h },
+                    D2D_RECT_F { left: cx, top: ry + 1.0, right: cx + tag_w, bottom: ry + val_h },
                     DWRITE_TEXT_ALIGNMENT_LEADING,
                     DWRITE_PARAGRAPH_ALIGNMENT_CENTER,
                 );
@@ -2131,7 +2411,7 @@ impl DashboardRenderer {
                     DWRITE_FONT_WEIGHT_BOLD,
                     dstyle,
                     tone_color(pal, tone),
-                    D2D_RECT_F { left: cx + 12.0, top: ry, right: cx + cw, bottom: ry + val_h },
+                    D2D_RECT_F { left: cx + tag_w - 1.0, top: ry, right: cx + cw, bottom: ry + val_h },
                     DWRITE_TEXT_ALIGNMENT_CENTER,
                     DWRITE_PARAGRAPH_ALIGNMENT_CENTER,
                 );
@@ -2140,11 +2420,11 @@ impl DashboardRenderer {
                     reset,
                     pal.ui_font,
                     false,
-                    5.2,
+                    reset_sz,
                     DWRITE_FONT_WEIGHT_NORMAL,
                     DWRITE_FONT_STYLE_NORMAL,
                     pal.dim,
-                    D2D_RECT_F { left: cx + 8.0, top: ry + val_h - 1.0, right: cx + cw, bottom: ry + row_h },
+                    D2D_RECT_F { left: cx + 6.0, top: ry + val_h - 1.0, right: cx + cw, bottom: ry + row_h },
                     DWRITE_TEXT_ALIGNMENT_CENTER,
                     DWRITE_PARAGRAPH_ALIGNMENT_CENTER,
                 );
@@ -2165,7 +2445,8 @@ impl DashboardRenderer {
         expanded: bool,
     ) {
         self.draw_card_header(rt, pal, x, y, w, "CLAUDE", "", &state.claude.status_text, state.claude.status_tone);
-        let (bal_y, bal_h, val_sz, sym_sz) = balance_row_metrics(y, h, expanded);
+        let (bal_y, bal_h, val_sz, sym_sz, today_y, today_h, today_sz) =
+            balance_row_metrics(y, h, w, expanded);
         self.draw_centered_amount(
             rt,
             pal,
@@ -2184,15 +2465,15 @@ impl DashboardRenderer {
             &state.claude.today_text,
             pal.ui_font,
             false,
-            if expanded { 6.8 } else { 6.2 },
+            today_sz,
             DWRITE_FONT_WEIGHT_NORMAL,
             DWRITE_FONT_STYLE_NORMAL,
             pal.muted,
             D2D_RECT_F {
                 left: x,
-                top: bal_y + bal_h + 1.0,
+                top: today_y,
                 right: x + w,
-                bottom: y + h,
+                bottom: today_y + today_h,
             },
             DWRITE_TEXT_ALIGNMENT_CENTER,
             DWRITE_PARAGRAPH_ALIGNMENT_CENTER,
@@ -2213,7 +2494,7 @@ impl DashboardRenderer {
     ) {
         self.draw_card_header(rt, pal, x, y, w, "DEEPSEEK", "", &state.deepseek.status_text, state.deepseek.status_tone);
         // Exact same balance row metrics as CLAUDE so amounts share identical Y, height, and font size!
-        let (bal_y, bal_h, val_sz, sym_sz) = balance_row_metrics(y, h, expanded);
+        let (bal_y, bal_h, val_sz, sym_sz, _, _, _) = balance_row_metrics(y, h, w, expanded);
         self.draw_centered_amount(
             rt,
             pal,
@@ -2314,11 +2595,31 @@ impl DashboardRenderer {
     ) {
         self.draw_card_header(rt, pal, x, y, w, "MINIMAX", "", &state.minimax.status_text, state.minimax.status_tone);
         let dstyle = if pal.use_embedded_dseg { DWRITE_FONT_STYLE_ITALIC } else { DWRITE_FONT_STYLE_NORMAL };
-        let val_sz = if expanded { 14.5 } else { 13.0 };
+        let tall = h >= 95.0;
+        let wide = w >= 240.0;
         let cw = w / 2.0;
+
+        let base_val_sz: f32 = if tall && wide {
+            if expanded { 27.0 } else { 24.0 }
+        } else if tall {
+            if expanded { 20.0 } else { 18.0 }
+        } else if wide || w >= 145.0 {
+            if expanded { 17.5 } else { 15.5 }
+        } else if expanded {
+            14.5
+        } else {
+            13.0
+        };
+        let val_sz = base_val_sz.min((cw / 3.65).max(11.0));
+        let lbl_sz = if tall { 7.4 } else { 5.8 };
+        let lbl_h = if tall { 12.0 } else { 9.0 };
+        let vh = (val_sz * 1.32).max(16.5);
+        let reset_sz = if tall { 6.6 } else { 5.2 };
+        let reset_h = if tall { 13.0 } else { 11.0 };
+
+        let block_h = lbl_h + vh + reset_h;
         let cy = y + 13.0;
-        let ch = (h - 13.0).max(32.0);
-        let block_h = if expanded { 38.0 } else { 34.0 };
+        let ch = (h - 13.0).max(block_h);
         let sy = cy + ((ch - block_h) * 0.5).max(0.0);
 
         for (cx, lbl, pct, tone, reset) in [
@@ -2330,15 +2631,14 @@ impl DashboardRenderer {
                 lbl,
                 pal.ui_font,
                 false,
-                5.8,
+                lbl_sz,
                 DWRITE_FONT_WEIGHT_SEMI_BOLD,
                 DWRITE_FONT_STYLE_NORMAL,
                 pal.muted,
-                D2D_RECT_F { left: cx, top: sy, right: cx + cw, bottom: sy + 9.0 },
+                D2D_RECT_F { left: cx, top: sy, right: cx + cw, bottom: sy + lbl_h },
                 DWRITE_TEXT_ALIGNMENT_CENTER,
                 DWRITE_PARAGRAPH_ALIGNMENT_CENTER,
             );
-            let vh = if expanded { 19.0 } else { 16.5 };
             self.draw_text(
                 rt,
                 pct,
@@ -2348,7 +2648,7 @@ impl DashboardRenderer {
                 DWRITE_FONT_WEIGHT_BOLD,
                 dstyle,
                 tone_color(pal, tone),
-                D2D_RECT_F { left: cx - 1.0, top: sy + 9.0, right: cx + cw + 1.0, bottom: sy + 9.0 + vh },
+                D2D_RECT_F { left: cx - 1.0, top: sy + lbl_h, right: cx + cw + 1.0, bottom: sy + lbl_h + vh },
                 DWRITE_TEXT_ALIGNMENT_CENTER,
                 DWRITE_PARAGRAPH_ALIGNMENT_CENTER,
             );
@@ -2357,11 +2657,11 @@ impl DashboardRenderer {
                 reset,
                 pal.ui_font,
                 false,
-                5.2,
+                reset_sz,
                 DWRITE_FONT_WEIGHT_NORMAL,
                 DWRITE_FONT_STYLE_NORMAL,
                 pal.dim,
-                D2D_RECT_F { left: cx - 1.0, top: sy + 9.0 + vh, right: cx + cw + 1.0, bottom: sy + 20.0 + vh },
+                D2D_RECT_F { left: cx - 1.0, top: sy + lbl_h + vh, right: cx + cw + 1.0, bottom: sy + lbl_h + vh + reset_h },
                 DWRITE_TEXT_ALIGNMENT_CENTER,
                 DWRITE_PARAGRAPH_ALIGNMENT_CENTER,
             );
@@ -2546,17 +2846,37 @@ impl DashboardRenderer {
     }
 }
 
-fn balance_row_metrics(card_y: f32, card_h: f32, expanded: bool) -> (f32, f32, f32, f32) {
+/// Shared vertical & font metrics for CLAUDE and DEEPSEEK so both stay pixel-aligned
+/// across 1-card hero, 2-card tall, 3-card tall, 2x2, and 5-card layouts.
+fn balance_row_metrics(card_y: f32, card_h: f32, card_w: f32, expanded: bool) -> (f32, f32, f32, f32, f32, f32, f32) {
     let header_h = 12.0;
     let body_h = (card_h - header_h).max(32.0);
-    let today_reserve = if expanded { 14.0 } else { 12.0 };
-    let bal_h = (body_h - today_reserve).max(22.0);
-    let bal_y = card_y + header_h + 2.0;
-    if expanded {
-        (bal_y, bal_h, 21.5, 8.5)
+    let tall = card_h >= 95.0;
+    let wide = card_w >= 240.0;
+
+    let (base_val, base_sym, today_sz, today_h): (f32, f32, f32, f32) = if tall && wide {
+        (if expanded { 34.0 } else { 30.0 }, 13.0, 9.0, 16.0)
+    } else if tall {
+        (if expanded { 26.0 } else { 23.0 }, 9.8, 7.6, 14.0)
+    } else if card_w >= 145.0 {
+        (if expanded { 24.0 } else { 22.0 }, 9.0, if expanded { 7.2 } else { 6.6 }, 13.0)
     } else {
-        (bal_y, bal_h, 19.5, 8.0)
-    }
+        (
+            if expanded { 21.5 } else { 19.5 },
+            if expanded { 8.5 } else { 8.0 },
+            if expanded { 6.8 } else { 6.2 },
+            if expanded { 14.0 } else { 12.0 },
+        )
+    };
+
+    // Clamp to card width so 6-char amounts like "142.80" never clip in narrow 3-col cards.
+    let val_sz = base_val.min((card_w / 4.6).max(15.0));
+    let sym_sz = base_sym.min(val_sz * 0.42);
+    let bal_h = (val_sz * 1.24).clamp(22.0, (body_h - today_h - 2.0).max(22.0));
+    let group_h = bal_h + 2.0 + today_h;
+    let bal_y = card_y + header_h + ((body_h - group_h) * 0.5).max(1.0);
+    let today_y = bal_y + bal_h + 2.0;
+    (bal_y, bal_h, val_sz, sym_sz, today_y, today_h, today_sz)
 }
 
 fn tone_color(pal: &ThemePalette, tone: Tone) -> D2D1_COLOR_F {

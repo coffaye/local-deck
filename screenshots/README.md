@@ -2,10 +2,10 @@
 
 - `demo/`：通过 `LocalDeck.exe --demo --capture` 离屏 Direct2D 渲染生成的界面预览。硬件、Codex、Antigravity、Claude、DeepSeek、MiniMax 数值均为演示数据。
 
-当前 **2.0.0** 为纯 Rust 原生 **360 × 360** 方形挂件：顶部标签与窗口按钮无外框；
+当前 **2.1.0** 为纯 Rust 原生 **360 × 360** 方形挂件：顶部标签与窗口按钮无外框；
 左上角与任务栏共用霓虹 77 Logo；双样式（性能优先 / 额度优先）与三套主题（赛博朋克 / 极简浅色 / 琥珀终端）可自由组合；
-额度区上排为 Codex / Antigravity（Antigravity 卡内为 Gemini 与 CLAUDE 两组、各含 5H/7D），下排为 Claude / DeepSeek / MiniMax 三块；
-设置页在同一个 360 × 360 窗框内无缝切换，含三套主题联动卡片、细滚动条、胶囊开关与固定底部「保存并应用」按钮。
+额度区支持 1–5 路自由开关与 31 种全组合自适应排版（全开时上排为 Codex / Antigravity，下排为 Claude / DeepSeek / MiniMax）；
+设置页在同一个 360 × 360 窗框内无缝切换，各数据源自带显示/隐藏开关、三套主题联动卡片、细滚动条、胶囊开关与固定底部「保存并应用」按钮。
 
 截图：
 

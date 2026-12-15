@@ -1,6 +1,6 @@
 [package]
 name = "local-deck"
-version = "2.0.0"
+version = "2.1.0"
 edition = "2021"
 description = "Ultra-light native Rust + Win32 + Direct2D rewrite of LocalDeck (桌仪)"
 

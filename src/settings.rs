@@ -43,9 +43,23 @@ pub struct AppSettings {
     pub hide_title_bar_on_deactivation: bool,
     pub window_snap_enabled: bool,
 
+    pub show_codex: bool,
+    pub show_antigravity: bool,
+    pub show_claude: bool,
+    pub show_deepseek: bool,
+    pub show_minimax: bool,
+
     #[serde(skip)]
     pub load_failed: bool,
 }
+
+pub const QUOTA_BIT_CODEX: u8 = 1 << 0;
+pub const QUOTA_BIT_ANTIGRAVITY: u8 = 1 << 1;
+pub const QUOTA_BIT_CLAUDE: u8 = 1 << 2;
+pub const QUOTA_BIT_DEEPSEEK: u8 = 1 << 3;
+pub const QUOTA_BIT_MINIMAX: u8 = 1 << 4;
+pub const QUOTA_MASK_ALL: u8 =
+    QUOTA_BIT_CODEX | QUOTA_BIT_ANTIGRAVITY | QUOTA_BIT_CLAUDE | QUOTA_BIT_DEEPSEEK | QUOTA_BIT_MINIMAX;
 
 impl Default for AppSettings {
     fn default() -> Self {
@@ -71,6 +85,11 @@ impl Default for AppSettings {
             start_with_windows: false,
             hide_title_bar_on_deactivation: false,
             window_snap_enabled: true,
+            show_codex: true,
+            show_antigravity: true,
+            show_claude: true,
+            show_deepseek: true,
+            show_minimax: true,
             load_failed: false,
         }
     }
@@ -83,6 +102,28 @@ impl AppSettings {
 
     pub fn minimax_configured(&self) -> bool {
         !self.mini_max_api_key.trim().is_empty()
+    }
+
+    /// 5-bit visibility mask; guaranteed non-zero (1..=5 enabled).
+    pub fn quota_mask(&self) -> u8 {
+        let mut m = 0u8;
+        if self.show_codex { m |= QUOTA_BIT_CODEX; }
+        if self.show_antigravity { m |= QUOTA_BIT_ANTIGRAVITY; }
+        if self.show_claude { m |= QUOTA_BIT_CLAUDE; }
+        if self.show_deepseek { m |= QUOTA_BIT_DEEPSEEK; }
+        if self.show_minimax { m |= QUOTA_BIT_MINIMAX; }
+        if m == 0 { QUOTA_MASK_ALL } else { m }
+    }
+
+    pub fn ensure_at_least_one_quota(&mut self) {
+        if !self.show_codex
+            && !self.show_antigravity
+            && !self.show_claude
+            && !self.show_deepseek
+            && !self.show_minimax
+        {
+            self.show_codex = true;
+        }
     }
 }
 
@@ -215,6 +256,7 @@ pub fn load_settings() -> AppSettings {
     settings.ui_theme = settings.ui_theme.clamp(0, 1);
     settings.ui_palette = settings.ui_palette.clamp(0, 2);
     settings.window_opacity = settings.window_opacity.clamp(0.35, 1.0);
+    settings.ensure_at_least_one_quota();
     settings
 }
 

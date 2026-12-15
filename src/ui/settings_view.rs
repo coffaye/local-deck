@@ -48,6 +48,11 @@ pub enum ComboId {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ToggleId {
+    ShowCodex,
+    ShowDeepSeek,
+    ShowClaude,
+    ShowAntigravity,
+    ShowMiniMax,
     AlwaysOnTop,
     StartWithWindows,
     HideTitleBar,
@@ -98,6 +103,12 @@ pub struct SettingsUiState {
     pub hide_title_bar: bool,
     pub window_snap: bool,
 
+    pub show_codex: bool,
+    pub show_antigravity: bool,
+    pub show_claude: bool,
+    pub show_deepseek: bool,
+    pub show_minimax: bool,
+
     pub scroll_y: f32,
     pub focused_field: Option<FieldId>,
     pub open_combo: Option<ComboId>,
@@ -134,6 +145,11 @@ impl Default for SettingsUiState {
             start_with_windows: false,
             hide_title_bar: false,
             window_snap: true,
+            show_codex: true,
+            show_antigravity: true,
+            show_claude: true,
+            show_deepseek: true,
+            show_minimax: true,
             scroll_y: 0.0,
             focused_field: None,
             open_combo: None,
@@ -254,6 +270,14 @@ impl SettingsUiState {
         self.start_with_windows = settings.start_with_windows;
         self.hide_title_bar = settings.hide_title_bar_on_deactivation;
         self.window_snap = settings.window_snap_enabled;
+        self.show_codex = settings.show_codex;
+        self.show_antigravity = settings.show_antigravity;
+        self.show_claude = settings.show_claude;
+        self.show_deepseek = settings.show_deepseek;
+        self.show_minimax = settings.show_minimax;
+        if self.enabled_quota_count() == 0 {
+            self.show_codex = true;
+        }
         self.footer_status = (String::new(), Tone::Normal);
         self.focused_field = None;
         self.open_combo = None;
@@ -279,9 +303,45 @@ impl SettingsUiState {
         self.start_with_windows = false;
         self.hide_title_bar = false;
         self.window_snap = true;
+        self.show_codex = true;
+        self.show_antigravity = true;
+        self.show_claude = true;
+        self.show_deepseek = true;
+        self.show_minimax = true;
         self.scroll_y = 0.0;
         self.focused_field = None;
         self.open_combo = None;
+    }
+
+    pub fn enabled_quota_count(&self) -> usize {
+        usize::from(self.show_codex)
+            + usize::from(self.show_antigravity)
+            + usize::from(self.show_claude)
+            + usize::from(self.show_deepseek)
+            + usize::from(self.show_minimax)
+    }
+
+    pub fn toggle_quota(&mut self, tid: ToggleId) -> bool {
+        let count = self.enabled_quota_count();
+        let cur = match tid {
+            ToggleId::ShowCodex => &mut self.show_codex,
+            ToggleId::ShowDeepSeek => &mut self.show_deepseek,
+            ToggleId::ShowClaude => &mut self.show_claude,
+            ToggleId::ShowAntigravity => &mut self.show_antigravity,
+            ToggleId::ShowMiniMax => &mut self.show_minimax,
+            _ => return false,
+        };
+        if *cur && count <= 1 {
+            self.footer_status = ("至少保留 1 项额度显示".into(), Tone::Warn);
+            return false;
+        }
+        *cur = !*cur;
+        let new_count = self.enabled_quota_count();
+        self.footer_status = (
+            format!("已选 {new_count}/5 项显示 · 保存生效"),
+            Tone::Muted,
+        );
+        true
     }
 
     pub fn field_text(&self, id: FieldId) -> &str {
@@ -394,20 +454,43 @@ impl SettingsUiState {
         // ── CARD 1: 数据源 ──
         let c1_top = cy;
         cy += 6.0;
-        labels.push(("数据源".into(), r(ix, cy, iw, 14.0), true));
-        cy += 18.0;
+        labels.push(("数据源".into(), r(ix, cy, 48.0, 14.0), true));
+        statuses.push((
+            format!("检测台显示 {}/5 · 至少选 1 项", self.enabled_quota_count()),
+            Tone::Muted,
+            r(ix + 50.0, cy + 1.0, iw - 50.0, 13.0),
+        ));
+        cy += 19.0;
+
+        // Helper for provider row header + right-aligned show/hide switch
+        let sw_lbl_x = ix + iw - 52.0;
+        let sw_pill_x = ix + iw - 26.0;
 
         // Codex 路径
-        labels.push(("Codex 路径".into(), r(ix, cy, iw, 12.0), false));
-        cy += 14.0;
+        labels.push(("Codex 路径".into(), r(ix, cy, iw - 56.0, 14.0), false));
+        toggles.push((
+            ToggleId::ShowCodex,
+            if self.show_codex { "显示" } else { "隐藏" },
+            r(sw_lbl_x, cy, 24.0, 14.0),
+            r(sw_pill_x, cy, 26.0, 14.0),
+            self.show_codex,
+        ));
+        cy += 16.0;
         fields.push((FieldId::CodexPath, r(ix, cy, iw - 86.0, 25.0), false, false));
         buttons.push((ButtonId::CodexAuto, "自动", r(ix + iw - 82.0, cy, 40.0, 25.0), false));
         buttons.push((ButtonId::CodexBrowse, "浏览", r(ix + iw - 38.0, cy, 38.0, 25.0), false));
         cy += 31.0;
 
         // DeepSeek 密钥
-        labels.push(("DeepSeek 密钥".into(), r(ix, cy, iw, 12.0), false));
-        cy += 14.0;
+        labels.push(("DeepSeek 密钥".into(), r(ix, cy, iw - 56.0, 14.0), false));
+        toggles.push((
+            ToggleId::ShowDeepSeek,
+            if self.show_deepseek { "显示" } else { "隐藏" },
+            r(sw_lbl_x, cy, 24.0, 14.0),
+            r(sw_pill_x, cy, 26.0, 14.0),
+            self.show_deepseek,
+        ));
+        cy += 16.0;
         fields.push((FieldId::DeepSeekKey, r(ix, cy, iw - 82.0, 25.0), true, false));
         buttons.push((ButtonId::DsTest, "测试", r(ix + iw - 78.0, cy, 37.0, 25.0), false));
         buttons.push((ButtonId::DsClear, "清除", r(ix + iw - 37.0, cy, 37.0, 25.0), false));
@@ -416,8 +499,15 @@ impl SettingsUiState {
         cy += 15.0;
 
         // Claude 查询地址
-        labels.push(("Claude 查询地址".into(), r(ix, cy, iw, 12.0), false));
-        cy += 14.0;
+        labels.push(("Claude 查询地址".into(), r(ix, cy, iw - 56.0, 14.0), false));
+        toggles.push((
+            ToggleId::ShowClaude,
+            if self.show_claude { "显示" } else { "隐藏" },
+            r(sw_lbl_x, cy, 24.0, 14.0),
+            r(sw_pill_x, cy, 26.0, 14.0),
+            self.show_claude,
+        ));
+        cy += 16.0;
         fields.push((FieldId::ClaudeUrl, r(ix, cy, iw - 44.0, 25.0), false, false));
         buttons.push((ButtonId::ClaudeAuto, "自动", r(ix + iw - 40.0, cy, 40.0, 25.0), false));
         cy += 29.0;
@@ -433,8 +523,15 @@ impl SettingsUiState {
         cy += 15.0;
 
         // Antigravity (agy) 路径
-        labels.push(("Antigravity (agy) 路径".into(), r(ix, cy, iw, 12.0), false));
-        cy += 14.0;
+        labels.push(("Antigravity (agy) 路径".into(), r(ix, cy, iw - 56.0, 14.0), false));
+        toggles.push((
+            ToggleId::ShowAntigravity,
+            if self.show_antigravity { "显示" } else { "隐藏" },
+            r(sw_lbl_x, cy, 24.0, 14.0),
+            r(sw_pill_x, cy, 26.0, 14.0),
+            self.show_antigravity,
+        ));
+        cy += 16.0;
         fields.push((FieldId::AgyPath, r(ix, cy, iw - 122.0, 25.0), false, false));
         buttons.push((ButtonId::AgyAuto, "自动", r(ix + iw - 118.0, cy, 37.0, 25.0), false));
         buttons.push((ButtonId::AgyBrowse, "浏览", r(ix + iw - 77.0, cy, 37.0, 25.0), false));
@@ -444,8 +541,15 @@ impl SettingsUiState {
         cy += 15.0;
 
         // MiniMax 查询地址
-        labels.push(("MiniMax 查询地址".into(), r(ix, cy, iw, 12.0), false));
-        cy += 14.0;
+        labels.push(("MiniMax 查询地址".into(), r(ix, cy, iw - 56.0, 14.0), false));
+        toggles.push((
+            ToggleId::ShowMiniMax,
+            if self.show_minimax { "显示" } else { "隐藏" },
+            r(sw_lbl_x, cy, 24.0, 14.0),
+            r(sw_pill_x, cy, 26.0, 14.0),
+            self.show_minimax,
+        ));
+        cy += 16.0;
         fields.push((FieldId::MiniMaxUrl, r(ix, cy, iw, 25.0), false, false));
         cy += 29.0;
 
@@ -816,6 +920,12 @@ impl SettingsUiState {
         settings.start_with_windows = self.start_with_windows;
         settings.hide_title_bar_on_deactivation = self.hide_title_bar;
         settings.window_snap_enabled = self.window_snap;
+        settings.show_codex = self.show_codex;
+        settings.show_antigravity = self.show_antigravity;
+        settings.show_claude = self.show_claude;
+        settings.show_deepseek = self.show_deepseek;
+        settings.show_minimax = self.show_minimax;
+        settings.ensure_at_least_one_quota();
 
         save_settings(
             settings,

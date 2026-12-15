@@ -197,6 +197,60 @@ pub fn run() -> bool {
         "hardware memory sensor",
         snap.total_memory_gb > 0.0 && snap.memory_percent >= 0.0 && snap.memory_percent <= 100.0,
     );
+
+    // 14. All 31 quota layout combinations (1..=5 providers) + 0 fallback
+    let mut combos_ok = true;
+    for mask in 1u8..=crate::settings::QUOTA_MASK_ALL {
+        let plan = crate::ui::renderer::plan_quota_rows(mask);
+        let mut seen = 0u8;
+        let mut count = 0usize;
+        let mut agy_in_3col = false;
+        let mut cl_row = 0u8;
+        let mut ds_row = 0u8;
+
+        for (r_idx, slice, r_len) in [
+            (1u8, plan.row1_slice(), plan.row1_len),
+            (2u8, plan.row2_slice(), plan.row2_len),
+        ] {
+            for p in slice.iter().flatten() {
+                let bit = match p {
+                    crate::ui::renderer::QuotaProvider::Codex => crate::settings::QUOTA_BIT_CODEX,
+                    crate::ui::renderer::QuotaProvider::Antigravity => {
+                        if r_len >= 3 {
+                            agy_in_3col = true;
+                        }
+                        crate::settings::QUOTA_BIT_ANTIGRAVITY
+                    }
+                    crate::ui::renderer::QuotaProvider::Claude => {
+                        cl_row = r_idx;
+                        crate::settings::QUOTA_BIT_CLAUDE
+                    }
+                    crate::ui::renderer::QuotaProvider::DeepSeek => {
+                        ds_row = r_idx;
+                        crate::settings::QUOTA_BIT_DEEPSEEK
+                    }
+                    crate::ui::renderer::QuotaProvider::MiniMax => crate::settings::QUOTA_BIT_MINIMAX,
+                };
+                if (seen & bit) != 0 {
+                    combos_ok = false;
+                }
+                seen |= bit;
+                count += 1;
+            }
+        }
+        if seen != mask || count != mask.count_ones() as usize || agy_in_3col {
+            combos_ok = false;
+        }
+        if cl_row != 0 && ds_row != 0 && cl_row != ds_row {
+            combos_ok = false;
+        }
+    }
+    let zero_plan = crate::ui::renderer::plan_quota_rows(0);
+    if zero_plan.row1_len + zero_plan.row2_len == 0 {
+        combos_ok = false;
+    }
+    check("quota layout all 31 combinations (1..=5)", combos_ok);
+
     drop(check);
     lines.push(sensor_line);
 

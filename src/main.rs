@@ -46,6 +46,24 @@ fn main() {
                 .unwrap_or_else(|| PathBuf::from("shots"))
         });
 
+    let capture_combos_dir = args
+        .iter()
+        .position(|a| a.eq_ignore_ascii_case("--capture-combos"))
+        .map(|idx| {
+            args.get(idx + 1)
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("shots-combos"))
+        });
+
+    if let Some(dir) = capture_combos_dir {
+        if let Err(e) = run_capture_combos(&dir) {
+            let _ = fs::write(dir.join("capture-error.txt"), &e);
+            eprintln!("capture combos failed: {e}");
+            std::process::exit(2);
+        }
+        std::process::exit(0);
+    }
+
     if let Some(dir) = capture_dir {
         if let Err(e) = run_capture(&dir, demo_mode) {
             let _ = fs::write(dir.join("capture-error.txt"), &e);
@@ -123,6 +141,7 @@ fn run_capture(dir: &PathBuf, demo_mode: bool) -> Result<(), String> {
             always_on_top: false,
             active_tab_settings: false,
             hover: ui::renderer::TopHover::None,
+            quota_mask: settings::QUOTA_MASK_ALL,
         };
         renderer.capture_to_png(&state, None, opts, scale, &dir.join(name))?;
     }
@@ -156,8 +175,64 @@ fn run_capture(dir: &PathBuf, demo_mode: bool) -> Result<(), String> {
             always_on_top: true,
             active_tab_settings: true,
             hover: ui::renderer::TopHover::None,
+            quota_mask: settings::QUOTA_MASK_ALL,
         };
         renderer.capture_to_png(&state, Some(&sui), opts, scale, &dir.join(name))?;
     }
+    Ok(())
+}
+
+fn run_capture_combos(dir: &PathBuf) -> Result<(), String> {
+    use settings::{
+        QUOTA_BIT_ANTIGRAVITY as AGY, QUOTA_BIT_CLAUDE as CL, QUOTA_BIT_CODEX as CDX,
+        QUOTA_BIT_DEEPSEEK as DS, QUOTA_BIT_MINIMAX as MM,
+    };
+    fs::create_dir_all(dir).map_err(|e| format!("create dir: {e}"))?;
+    let renderer = ui::renderer::DashboardRenderer::new()?;
+    let mut state = ui::state::DashboardState::default();
+    state.apply_demo();
+
+    let combos = [
+        ("combo-1-codex.png", 0, 0, CDX),
+        ("combo-1-agy.png", 1, 0, AGY),
+        ("combo-1-claude.png", 0, 0, CL),
+        ("combo-2-agy-ds.png", 0, 0, AGY | DS),
+        ("combo-2-cl-ds.png", 1, 0, CL | DS),
+        ("combo-3-cdx-cl-ds.png", 0, 0, CDX | CL | DS),
+        ("combo-3-agy-cl-ds.png", 0, 0, AGY | CL | DS),
+        ("combo-3-cdx-agy-mm.png", 1, 0, CDX | AGY | MM),
+        ("combo-4-no-mm.png", 0, 0, CDX | AGY | CL | DS),
+        ("combo-4-no-agy.png", 1, 0, CDX | CL | DS | MM),
+    ];
+    for (name, style, palette, mask) in combos {
+        let opts = ui::renderer::RenderOptions {
+            style,
+            palette,
+            window_opacity: 1.0,
+            title_bar_collapsed: false,
+            always_on_top: false,
+            active_tab_settings: false,
+            hover: ui::renderer::TopHover::None,
+            quota_mask: mask,
+        };
+        renderer.capture_to_png(&state, None, opts, 2.0, &dir.join(name))?;
+    }
+
+    // Settings shot with 3/5 enabled so both ON and OFF provider pills are visible!
+    let mut sui = ui::settings_view::SettingsUiState::default();
+    sui.load_demo();
+    sui.show_claude = false;
+    sui.show_minimax = false;
+    let opts = ui::renderer::RenderOptions {
+        style: 0,
+        palette: 0,
+        window_opacity: 1.0,
+        title_bar_collapsed: false,
+        always_on_top: true,
+        active_tab_settings: true,
+        hover: ui::renderer::TopHover::None,
+        quota_mask: CDX | AGY | DS,
+    };
+    renderer.capture_to_png(&state, Some(&sui), opts, 2.0, &dir.join("combo-settings-3of5.png"))?;
     Ok(())
 }

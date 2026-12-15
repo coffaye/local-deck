@@ -251,123 +251,135 @@ fn refresh_all_quotas(hwnd_raw: isize, state: &Arc<Mutex<DashboardState>>, setti
         let _ = PostMessageW(HWND(h as _), WM_STATE_UPDATED, WPARAM(0), LPARAM(0));
     };
 
-    // Run 5 read-only providers concurrently in short-lived scoped threads.
+    // Run only enabled read-only providers concurrently in short-lived scoped threads.
+    // Disabled providers skip subprocess/network work completely (lower CPU & RAM).
+    let mask = settings.quota_mask();
     std::thread::scope(|s| {
-        let st1 = Arc::clone(state);
-        let codex_path = settings.codex_path.clone();
-        s.spawn(move || {
-            match codex::get_quota(&codex_path) {
-                Ok(r) => {
-                    if let Ok(mut g) = st1.lock() {
-                        g.apply_codex(&r);
-                    }
-                }
-                Err(_) => {
-                    if let Ok(mut g) = st1.lock() {
-                        g.fail_codex();
-                    }
-                }
-            }
-            notify(hwnd_raw);
-        });
-
-        let st2 = Arc::clone(state);
-        let agy_path = settings.agy_path.clone();
-        s.spawn(move || {
-            let found = antigravity::find_agy_executable(&agy_path).is_some();
-            if !found {
-                if let Ok(mut g) = st2.lock() {
-                    g.fail_antigravity(false);
-                }
-            } else {
-                match antigravity::get_quota(&agy_path) {
+        if (mask & crate::settings::QUOTA_BIT_CODEX) != 0 {
+            let st1 = Arc::clone(state);
+            let codex_path = settings.codex_path.clone();
+            s.spawn(move || {
+                match codex::get_quota(&codex_path) {
                     Ok(r) => {
-                        if let Ok(mut g) = st2.lock() {
-                            g.apply_antigravity(&r);
+                        if let Ok(mut g) = st1.lock() {
+                            g.apply_codex(&r);
                         }
                     }
                     Err(_) => {
-                        if let Ok(mut g) = st2.lock() {
-                            g.fail_antigravity(true);
+                        if let Ok(mut g) = st1.lock() {
+                            g.fail_codex();
                         }
                     }
                 }
-            }
-            notify(hwnd_raw);
-        });
+                notify(hwnd_raw);
+            });
+        }
 
-        let st3 = Arc::clone(state);
-        let cl_cfg = claude::resolve_config(settings, false);
-        s.spawn(move || {
-            if !cl_cfg.is_configured() {
-                if let Ok(mut g) = st3.lock() {
-                    g.fail_claude(false);
-                }
-            } else {
-                match claude::get_usage(&cl_cfg) {
-                    Ok(r) => {
-                        if let Ok(mut g) = st3.lock() {
-                            g.apply_claude(&r);
+        if (mask & crate::settings::QUOTA_BIT_ANTIGRAVITY) != 0 {
+            let st2 = Arc::clone(state);
+            let agy_path = settings.agy_path.clone();
+            s.spawn(move || {
+                let found = antigravity::find_agy_executable(&agy_path).is_some();
+                if !found {
+                    if let Ok(mut g) = st2.lock() {
+                        g.fail_antigravity(false);
+                    }
+                } else {
+                    match antigravity::get_quota(&agy_path) {
+                        Ok(r) => {
+                            if let Ok(mut g) = st2.lock() {
+                                g.apply_antigravity(&r);
+                            }
+                        }
+                        Err(_) => {
+                            if let Ok(mut g) = st2.lock() {
+                                g.fail_antigravity(true);
+                            }
                         }
                     }
-                    Err(_) => {
-                        if let Ok(mut g) = st3.lock() {
-                            g.fail_claude(true);
-                        }
-                    }
                 }
-            }
-            notify(hwnd_raw);
-        });
+                notify(hwnd_raw);
+            });
+        }
 
-        let st4 = Arc::clone(state);
-        let ds_key = settings.deep_seek_api_key.clone();
-        s.spawn(move || {
-            if ds_key.trim().is_empty() {
-                if let Ok(mut g) = st4.lock() {
-                    g.fail_deepseek(false);
-                }
-            } else {
-                match deepseek::get_balance(&ds_key) {
-                    Ok(r) => {
-                        if let Ok(mut g) = st4.lock() {
-                            g.apply_deepseek(&r);
+        if (mask & crate::settings::QUOTA_BIT_CLAUDE) != 0 {
+            let st3 = Arc::clone(state);
+            let cl_cfg = claude::resolve_config(settings, false);
+            s.spawn(move || {
+                if !cl_cfg.is_configured() {
+                    if let Ok(mut g) = st3.lock() {
+                        g.fail_claude(false);
+                    }
+                } else {
+                    match claude::get_usage(&cl_cfg) {
+                        Ok(r) => {
+                            if let Ok(mut g) = st3.lock() {
+                                g.apply_claude(&r);
+                            }
+                        }
+                        Err(_) => {
+                            if let Ok(mut g) = st3.lock() {
+                                g.fail_claude(true);
+                            }
                         }
                     }
-                    Err(_) => {
-                        if let Ok(mut g) = st4.lock() {
-                            g.fail_deepseek(true);
-                        }
-                    }
                 }
-            }
-            notify(hwnd_raw);
-        });
+                notify(hwnd_raw);
+            });
+        }
 
-        let st5 = Arc::clone(state);
-        let mm_key = settings.mini_max_api_key.clone();
-        let mm_url = settings.mini_max_query_url.clone();
-        s.spawn(move || {
-            if mm_key.trim().is_empty() {
-                if let Ok(mut g) = st5.lock() {
-                    g.fail_minimax(false);
-                }
-            } else {
-                match minimax::get_quota(&mm_key, &mm_url) {
-                    Ok(r) => {
-                        if let Ok(mut g) = st5.lock() {
-                            g.apply_minimax(&r);
+        if (mask & crate::settings::QUOTA_BIT_DEEPSEEK) != 0 {
+            let st4 = Arc::clone(state);
+            let ds_key = settings.deep_seek_api_key.clone();
+            s.spawn(move || {
+                if ds_key.trim().is_empty() {
+                    if let Ok(mut g) = st4.lock() {
+                        g.fail_deepseek(false);
+                    }
+                } else {
+                    match deepseek::get_balance(&ds_key) {
+                        Ok(r) => {
+                            if let Ok(mut g) = st4.lock() {
+                                g.apply_deepseek(&r);
+                            }
+                        }
+                        Err(_) => {
+                            if let Ok(mut g) = st4.lock() {
+                                g.fail_deepseek(true);
+                            }
                         }
                     }
-                    Err(_) => {
-                        if let Ok(mut g) = st5.lock() {
-                            g.fail_minimax(true);
+                }
+                notify(hwnd_raw);
+            });
+        }
+
+        if (mask & crate::settings::QUOTA_BIT_MINIMAX) != 0 {
+            let st5 = Arc::clone(state);
+            let mm_key = settings.mini_max_api_key.clone();
+            let mm_url = settings.mini_max_query_url.clone();
+            s.spawn(move || {
+                if mm_key.trim().is_empty() {
+                    if let Ok(mut g) = st5.lock() {
+                        g.fail_minimax(false);
+                    }
+                } else {
+                    match minimax::get_quota(&mm_key, &mm_url) {
+                        Ok(r) => {
+                            if let Ok(mut g) = st5.lock() {
+                                g.apply_minimax(&r);
+                            }
+                        }
+                        Err(_) => {
+                            if let Ok(mut g) = st5.lock() {
+                                g.fail_minimax(true);
+                            }
                         }
                     }
                 }
-            }
-            notify(hwnd_raw);
-        });
+                notify(hwnd_raw);
+            });
+        }
     });
 }
 
@@ -391,6 +403,7 @@ impl AppWindow {
             always_on_top: self.settings.always_on_top,
             active_tab_settings: self.active_tab_settings,
             hover: self.hover,
+            quota_mask: self.settings.quota_mask(),
         };
         let state_snapshot = match self.state.lock() {
             Ok(g) => g.clone(),
@@ -588,6 +601,12 @@ impl AppWindow {
                     self.settings.always_on_top = self.settings_ui.always_on_top;
                     self.settings.hide_title_bar_on_deactivation = self.settings_ui.hide_title_bar;
                     self.settings.window_snap_enabled = self.settings_ui.window_snap;
+                    self.settings.show_codex = self.settings_ui.show_codex;
+                    self.settings.show_antigravity = self.settings_ui.show_antigravity;
+                    self.settings.show_claude = self.settings_ui.show_claude;
+                    self.settings.show_deepseek = self.settings_ui.show_deepseek;
+                    self.settings.show_minimax = self.settings_ui.show_minimax;
+                    self.settings.ensure_at_least_one_quota();
                     self.settings_ui.footer_status = ("演示模式已应用（未写盘）".into(), Tone::Normal);
                     return;
                 }
@@ -1078,6 +1097,13 @@ unsafe extern "system" fn main_wnd_proc(
                                 app.settings_ui.focused_field = None;
                                 app.settings_ui.open_combo = None;
                                 match tid {
+                                    ToggleId::ShowCodex
+                                    | ToggleId::ShowDeepSeek
+                                    | ToggleId::ShowClaude
+                                    | ToggleId::ShowAntigravity
+                                    | ToggleId::ShowMiniMax => {
+                                        app.settings_ui.toggle_quota(tid);
+                                    }
                                     ToggleId::AlwaysOnTop => {
                                         app.settings_ui.always_on_top = !app.settings_ui.always_on_top;
                                     }

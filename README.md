@@ -1,8 +1,8 @@
-# 桌仪 · LocalDeck 2.0.0
+# 桌仪 · LocalDeck 2.1.0
 
 一个纯 Rust 原生 Windows 11 桌面迷你仪表：CPU、内存、温度、核显 / 独显、网络，以及 Codex、Antigravity、Claude、DeepSeek、MiniMax 五路额度与余额，全部放进一块 **360 × 360** 的方形 LCD。
 
-单文件仅约 **906 KB**，零运行时依赖（无需 .NET、无需 WebView2），静息私有内存约 **15 MB**，直接双击 `LocalDeck.exe` 即可运行。
+单文件仅约 **916 KB**，零运行时依赖（无需 .NET、无需 WebView2），静息私有内存约 **15 MB**，直接双击 `LocalDeck.exe` 即可运行。
 
 > **GitHub 源码**：https://github.com/coffaye/local-deck  
 > **下载最新版**：https://github.com/coffaye/local-deck/releases/latest
@@ -21,14 +21,14 @@
 
 ## 当前版本
 
-- **纯 Rust 原生架构**：Win32 + Direct2D / DirectWrite / WIC + WinHTTP + 原生 PDH / DXGI / NVML / `GetIfTable2`。无 .NET Runtime、无 WebView2、无 LibreHardwareMonitor，免安装单文件约 **906 KB**，私有内存约 **15 MB**，静息 CPU 接近 **0%**。
+- **纯 Rust 原生架构**：Win32 + Direct2D / DirectWrite / WIC + WinHTTP + 原生 PDH / DXGI / NVML / `GetIfTable2`。无 .NET Runtime、无 WebView2、无 LibreHardwareMonitor，免安装单文件约 **916 KB**，私有内存约 **15 MB**，静息 CPU 接近 **0%**。
 - **双样式**：设置 → 窗口右侧的「样式」选择「性能优先 / 额度优先」，保存后立即切换并持久化。
   - **性能优先**：CPU / 内存大数字在上，历史曲线居中，额度区在底部。
   - **额度优先**：额度区置顶并放大五路数值；CPU / 内存缩小，曲线下移，传感器行留底部。
 - **三套主题**：设置 → 窗口右侧的「主题」可选「赛博朋克」（默认）/「极简浅色」/「琥珀终端」；检测台与设置页整体色调、字体与明暗联动切换，版式、窗口尺寸与数据源不变。
-- **额度区（上排 2 卡 / 下排 3 卡）**：
-  - 上排：`CODEX`（5H / 7D 剩余与各自重置时间）｜`ANTIGRAVITY`（卡内 `GEMINI` 与 `CLAUDE` 两组，各含 5H / 7D 剩余与重置）。
-  - 下排：`CLAUDE`（API 余额与今日消耗）｜`DEEPSEEK`（官方余额）｜`MINIMAX`（M Plan 5H / 周剩余与重置）。
+- **额度区（1–5 路自由开关 · 全组合自适应排版）**：
+  - 支持在设置 → 数据源各条目右侧自由开关检测台显示（可任选 1–5 路，至少保留 1 项）；关闭的数据源同时跳过后台进程与网络轮询，进一步降低内存与 CPU 占用。
+  - 默认 5 路全开为上排 2 卡（`CODEX`｜`ANTIGRAVITY`）+ 下排 3 卡（`CLAUDE`｜`DEEPSEEK`｜`MINIMAX`）；选择 1–4 路时按卡片内容密度自动重排为单卡主视图、双栏加权、单行三栏或 2×2 网格，确保宽卡不挤压、`CLAUDE` 与 `DEEPSEEK` 同排等高对齐。
 - **同框设置页**：顶部 `检测台 / 设置` 在同一个 `360 × 360` 窗框内无缝切换；包含「数据源 / 刷新 / 窗口」三组卡片、主题色细滚动条、下拉浮层、胶囊开关、后台异步连接测试，以及固定在底部的「保存并应用」按钮。
 - **360 × 360 固定方形窗口**：布局紧凑，不支持拖拽缩放，拖动顶部空白处移动。
 - **窗口吸附**：拖动时可贴齐屏幕工作区、其他窗口边缘，以及部分程序通过 Windows UI Automation 暴露的分隔线；可在设置 → 窗口中关闭。
@@ -40,7 +40,7 @@
 
 Release 资产：
 
-- `LocalDeck.exe`：独立单文件（Windows x64，约 **906 KB**），零外部依赖，直接双击运行。
+- `LocalDeck.exe`：独立单文件（Windows x64，约 **916 KB**），零外部依赖，直接双击运行。
 - `SHA256SUMS.txt`：可执行文件的 SHA256 校验值。
 
 不需要管理员权限，也不会解压到 `%TEMP%`。程序未做商业代码签名，首次下载运行可能出现 Windows SmartScreen 提示，点击「更多信息 → 仍要运行」即可。
@@ -147,7 +147,7 @@ src/http.rs               原生 WinHTTP 客户端
 src/hardware/             CPU / 内存 / 温度 / DXGI+PDH 核显 / NVML 独显 / 网卡采样
 src/quota/                Codex / Antigravity / Claude / DeepSeek / MiniMax 五路只读查询
 src/ui/                   Direct2D 渲染、三套主题、窗内设置页、托盘、窗口吸附
-src/selftest.rs           无窗口自检（13 项）
+src/selftest.rs           无窗口自检（14 项，含 31 种额度组合验证）
 assets/                   嵌入 DSEG7 字体、77 霓虹图标与资源脚本
 docs/DESIGN.md            设计说明
 screenshots/              界面证据
